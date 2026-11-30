@@ -43,6 +43,14 @@ public class AdmissionsController {
         this.accountRepository = accountRepository;
     }
 
+    @GetMapping("/{id}")
+    public String detail(@PathVariable Long id, Model model) {
+        AdmissionApplication app = applicationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
+        model.addAttribute("app", app);
+        return "admissions/detail";
+    }
+
     @GetMapping
     public String list(@RequestParam(required = false) Long programmeId,
                        @RequestParam(required = false) Integer level,
@@ -150,6 +158,13 @@ public class AdmissionsController {
         if (app.getDecision() == null || app.getDecision().isBlank()) {
             redirectAttributes.addFlashAttribute("error",
                     "Please save a decision for Application #" + id + " before publishing.");
+            return "redirect:/admin/admissions";
+        }
+
+        if (app.getPublishedAt() != null) {
+            redirectAttributes.addFlashAttribute("success",
+                    "Application #" + id + " is already published ("
+                            + app.getPublishedAt() + "); publish timestamp unchanged.");
             return "redirect:/admin/admissions";
         }
 

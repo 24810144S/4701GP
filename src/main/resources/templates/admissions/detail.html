@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Details - Admissions Workspace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 共用導航列 -->
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+
+    <!-- 頁面標題橫幅 -->
+    <header class="bg-slate-900 text-white py-10 px-4 border-b border-slate-800">
+        <div class="max-w-4xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div>
+                <a th:href="@{/admin/admissions}" class="text-xs text-slate-400 hover:text-amber-400 transition">&larr; Back to Admissions Workspace</a>
+                <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">
+                    Application #<span th:text="${app.id}">1001</span>
+                </h1>
+            </div>
+            <span class="font-mono text-xs bg-white/10 px-3 py-1.5 rounded text-slate-200">
+                Submitted: <span th:text="${#temporals.format(app.submittedAt, 'yyyy-MM-dd HH:mm')}">2026-11-27 14:00</span> HKT
+            </span>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="max-w-4xl mx-auto w-full px-4 py-10 flex-grow space-y-6">
+
+        <!-- 區塊 1: 申請人與申請資料 -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 bg-slate-100/70 border-b border-slate-200">
+                <h2 class="text-base font-bold text-slate-900">1. Applicant &amp; Application Summary</h2>
+            </div>
+            <div class="p-6 grid sm:grid-cols-2 gap-6 text-sm">
+                <div>
+                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-1">Applicant Name</span>
+                    <span class="font-bold text-slate-900" th:text="${app.member.fullName}">Chan Tai Man</span>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-1">HKID Number</span>
+                    <span class="font-mono font-semibold text-slate-900" th:text="${app.member.hkid}">A123456(7)</span>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-1">Email</span>
+                    <span class="text-slate-900" th:text="${app.member.email}">student@example.com</span>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-1">Phone</span>
+                    <span class="text-slate-900" th:text="${app.member.phone != null ? app.member.phone : '—'}">—</span>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-1">Email Verified</span>
+                    <span th:if="${app.member.verifiedAt != null}" class="text-emerald-700 font-semibold"
+                          th:text="${#temporals.format(app.member.verifiedAt, 'yyyy-MM-dd HH:mm')}">2026-11-28 18:46</span>
+                    <span th:if="${app.member.verifiedAt == null}" class="text-amber-700 font-semibold">Pending Verification</span>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-1">Applied Programme</span>
+                    <span class="font-bold text-slate-900" th:text="${app.programmeLevel.programme.name}">HKDSE Programme</span>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-1">Entry Level</span>
+                    <span class="font-bold text-slate-900">Secondary <span th:text="${app.programmeLevel.level}">1</span> (S<span th:text="${app.programmeLevel.level}">1</span>)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 2: 審核決定與發佈狀態 -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 bg-slate-100/70 border-b border-slate-200">
+                <h2 class="text-base font-bold text-slate-900">2. Review Decision &amp; Publication Status</h2>
+            </div>
+
+            <div class="p-6 grid sm:grid-cols-2 gap-6 text-sm">
+                <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-2">Saved Decision</span>
+                    <span th:if="${app.decision == null or #strings.isEmpty(app.decision)}"
+                          class="inline-block bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1 rounded-full">
+                        No decision yet
+                    </span>
+                    <span th:if="${#strings.equalsIgnoreCase(app.decision, 'SUCCESS')}"
+                          class="inline-block bg-emerald-100 text-emerald-800 text-sm font-extrabold px-3.5 py-1 rounded-full">
+                        Success
+                    </span>
+                    <span th:if="${#strings.equalsIgnoreCase(app.decision, 'WAIT')}"
+                          class="inline-block bg-amber-100 text-amber-800 text-sm font-extrabold px-3.5 py-1 rounded-full">
+                        Wait
+                    </span>
+                    <span th:if="${#strings.equalsIgnoreCase(app.decision, 'FAIL')}"
+                          class="inline-block bg-red-100 text-red-700 text-sm font-extrabold px-3.5 py-1 rounded-full">
+                        Fail
+                    </span>
+                </div>
+
+                <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-2">Publication</span>
+                    <div th:if="${app.publishedAt != null}">
+                        <span class="inline-block bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">
+                            Published
+                        </span>
+                        <p class="text-xs text-slate-400 font-mono mt-2">
+                            Published at: <span th:text="${#temporals.format(app.publishedAt, 'yyyy-MM-dd HH:mm')}">2026-11-28 10:00</span> HKT
+                        </p>
+                    </div>
+                    <div th:if="${app.publishedAt == null}">
+                        <span class="inline-block bg-amber-50 text-amber-700 text-xs font-bold px-3 py-1 rounded-full">
+                            Unpublished
+                        </span>
+                        <p class="text-xs text-slate-400 mt-2">Result is not visible to the applicant yet.</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-2">Applicant Offer Response</span>
+                    <span th:if="${app.offerResponse == 'ACCEPTED'}"
+                          class="inline-block bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full">Accepted</span>
+                    <span th:if="${app.offerResponse == 'DECLINED'}"
+                          class="inline-block bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full">Declined</span>
+                    <span th:if="${app.offerResponse == null}" class="text-sm font-semibold text-slate-500">No response recorded</span>
+                    <p class="text-xs text-slate-400 mt-2" th:if="${app.respondedAt != null}">
+                        Responded at: <span class="font-mono" th:text="${#temporals.format(app.respondedAt, 'yyyy-MM-dd HH:mm')}">2026-11-28 12:00</span> HKT
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-2">Seat Occupancy</span>
+                    <p class="text-sm text-slate-700">
+                        Counts toward the seat limit while decision is Success and the offer is not Declined (BR07 / BR09).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 返回列表 -->
+        <div>
+            <a th:href="@{/admin/admissions}"
+               class="inline-block bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm px-5 py-2.5 rounded-lg transition">
+                &larr; Back to Admissions Workspace
+            </a>
+        </div>
+
+    </main>
+
+    <!-- 共用頁尾 -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>
