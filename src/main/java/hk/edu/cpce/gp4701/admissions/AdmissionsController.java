@@ -45,7 +45,7 @@ public class AdmissionsController {
 
     @GetMapping("/{id}")
     public String detail(@PathVariable Long id, Model model) {
-        AdmissionApplication app = applicationRepository.findById(id)
+        AdmissionApplication app = applicationRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
         model.addAttribute("app", app);
         return "admissions/detail";
