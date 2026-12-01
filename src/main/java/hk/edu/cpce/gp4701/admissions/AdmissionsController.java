@@ -66,10 +66,12 @@ public class AdmissionsController {
 
         List<QuotaStat> quotaStats = new ArrayList<>();
         Map<Long, Programme> programmeMap = new LinkedHashMap<>();
+        Map<Long, Long> remainingByLevelId = new LinkedHashMap<>();
 
         for (ProgrammeLevel pl : allLevels) {
             programmeMap.putIfAbsent(pl.getProgramme().getId(), pl.getProgramme());
             long occupied = applicationRepository.countOccupiedSeats(pl.getId());
+            remainingByLevelId.put(pl.getId(), Math.max(0, pl.getSeatLimit() - occupied));
             quotaStats.add(new QuotaStat(
                     pl.getProgramme().getName(),
                     pl.getLevel(),
@@ -86,6 +88,7 @@ public class AdmissionsController {
                 .toList();
 
         model.addAttribute("quotaStats", quotaStats);
+        model.addAttribute("remainingByLevelId", remainingByLevelId);
         model.addAttribute("programmes", new ArrayList<>(programmeMap.values()));
         model.addAttribute("applications", applications);
         model.addAttribute("members", accountRepository.findByRoleOrderByIdDesc("MEMBER"));
