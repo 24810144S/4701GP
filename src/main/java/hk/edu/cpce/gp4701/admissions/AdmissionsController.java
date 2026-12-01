@@ -23,6 +23,7 @@ import hk.edu.cpce.gp4701.identity.AccountRepository;
 import hk.edu.cpce.gp4701.model.AdmissionApplication;
 import hk.edu.cpce.gp4701.model.Programme;
 import hk.edu.cpce.gp4701.model.ProgrammeLevel;
+import hk.edu.cpce.gp4701.notification.EmailNotificationService;
 import hk.edu.cpce.gp4701.school.ProgrammeLevelRepository;
 
 @Controller
@@ -34,13 +35,16 @@ public class AdmissionsController {
     private final AdmissionApplicationRepository applicationRepository;
     private final ProgrammeLevelRepository programmeLevelRepository;
     private final AccountRepository accountRepository;
+    private final EmailNotificationService emailNotificationService;
 
     public AdmissionsController(AdmissionApplicationRepository applicationRepository,
                                 ProgrammeLevelRepository programmeLevelRepository,
-                                AccountRepository accountRepository) {
+                                AccountRepository accountRepository,
+                                EmailNotificationService emailNotificationService) {
         this.applicationRepository = applicationRepository;
         this.programmeLevelRepository = programmeLevelRepository;
         this.accountRepository = accountRepository;
+        this.emailNotificationService = emailNotificationService;
     }
 
     @GetMapping("/{id}")
@@ -161,23 +165,16 @@ public class AdmissionsController {
             return "redirect:/admin/admissions";
         }
 
-        if (app.getPublishedAt() != null) {
-            redirectAttributes.addFlashAttribute("success",
-                    "Application #" + id + " is already published ("
-                            + app.getPublishedAt() + "); publish timestamp unchanged.");
-            return "redirect:/admin/admissions";
-        }
-
+        boolean isRepublish = (app.getPublishedAt() != null);
         app.setPublishedAt(LocalDateTime.now(HKT));
         applicationRepository.save(app);
 
-        System.out.println("==========================================");
-        System.out.println("[DEV EMAIL] Result published for Application #" + id
-                + " (" + app.getMember().getEmail() + ") -> Decision: " + app.getDecision());
-        System.out.println("==========================================");
+        // 呼叫第 3 封結果公布通知信 (BR06 / BR10)
+        emailNotificationService.sendResultPublishedNotification(app);
 
+        String actionLabel = isRepublish ? "re-published" : "published";
         redirectAttributes.addFlashAttribute("success",
-                "Application #" + id + " result (" + app.getDecision() + ") published successfully.");
+                "Application #" + id + " result (" + app.getDecision() + ") " + actionLabel + " and notification sent.");
         return "redirect:/admin/admissions";
     }
 
@@ -194,8 +191,8 @@ public class AdmissionsController {
                 applicationRepository.save(app);
                 publishedCount++;
 
-                System.out.println("[DEV EMAIL] Batch published Application #" + app.getId()
-                        + " (" + app.getMember().getEmail() + ") -> Decision: " + app.getDecision());
+                // 批次發送結果公布通知信 (BR06 / BR10)
+                emailNotificationService.sendResultPublishedNotification(app);
             }
         }
 
@@ -204,7 +201,7 @@ public class AdmissionsController {
                     "No unpublished applications with saved decisions to publish.");
         } else {
             redirectAttributes.addFlashAttribute("success",
-                    "Published " + publishedCount + " admission result(s) successfully (BR06 / BR10).");
+                    "Published " + publishedCount + " admission result(s) and sent notification emails (BR06 / BR10).");
         }
         return "redirect:/admin/admissions";
     }
