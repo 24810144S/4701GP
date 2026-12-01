@@ -21,13 +21,6 @@
                 Review applications, enforce S1–S6 seat limits (BR07), promote waitlisted candidates (BR09), and publish results (BR06).
             </p>
         </div>
-        <form th:action="@{/admin/admissions/publish-all}" method="post">
-            <button type="submit"
-                    onclick="return confirm('Publish all unpublished applications that have saved decisions?')"
-                    class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold px-5 py-3 rounded-lg shadow transition">
-                Publish All Saved Results &rarr;
-            </button>
-        </form>
     </div>
 </header>
 
@@ -133,8 +126,17 @@
                 <h2 class="text-lg font-bold text-slate-900">3. Applications Table</h2>
                 <p class="text-xs text-slate-500 mt-0.5">Scroll inside the table to review all records; the header stays visible.</p>
             </div>
-            <span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-full text-xs font-semibold"
-                  th:text="${#lists.size(applications)} + ' shown'">0 shown</span>
+            <div class="flex items-center gap-3">
+                <form th:action="@{/admin/admissions/publish-all}" method="post">
+                    <button type="submit"
+                            onclick="return confirm('Publish all unpublished applications that have saved decisions?')"
+                            class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold px-4 py-2 rounded-lg shadow transition text-sm">
+                        Publish All Saved Results &rarr;
+                    </button>
+                </form>
+                <span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-full text-xs font-semibold"
+                      th:text="${#lists.size(applications)} + ' shown'">0 shown</span>
+            </div>
         </div>
         <div class="overflow-auto max-h-[36rem]">
             <table class="w-full text-left border-collapse">
@@ -143,6 +145,7 @@
                         <th class="py-3.5 px-4 sticky top-0 bg-slate-50 z-10">ID &amp; Submitted</th>
                         <th class="py-3.5 px-4 sticky top-0 bg-slate-50 z-10">Applicant Info</th>
                         <th class="py-3.5 px-4 sticky top-0 bg-slate-50 z-10">Programme &amp; Level</th>
+                        <th class="py-3.5 px-4 sticky top-0 bg-slate-50 z-10">Details</th>
                         <th class="py-3.5 px-4 sticky top-0 bg-slate-50 z-10">Publication</th>
                         <th class="py-3.5 px-4 sticky top-0 bg-slate-50 z-10">Offer Response</th>
                         <th class="py-3.5 px-4 sticky top-0 bg-slate-50 z-10">Review Decision (Save)</th>
@@ -151,7 +154,7 @@
                 </thead>
                 <tbody class="divide-y divide-slate-200 text-sm">
                     <tr th:if="${#lists.isEmpty(applications)}">
-                        <td colspan="7" class="py-10 text-center text-slate-500">
+                        <td colspan="8" class="py-10 text-center text-slate-500">
                             No admission applications match the current filter criteria.
                         </td>
                     </tr>
@@ -163,10 +166,6 @@
                                  th:text="${app.submittedAt != null ? #temporals.format(app.submittedAt, 'yyyy-MM-dd HH:mm') : '—'}">
                                 2026-11-28 16:57
                             </div>
-                            <a th:href="@{/admin/admissions/{id}(id=${app.id})}"
-                               class="inline-block mt-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline">
-                                View Details &rarr;
-                            </a>
                         </td>
 
                         <td class="py-4 px-4 align-top">
@@ -186,6 +185,13 @@
                                  th:text="${left == 1 ? '1 seat left' : left + ' seats left'}">
                                 30 seats left
                             </div>
+                        </td>
+
+                        <td class="py-4 px-4 align-top">
+                            <a th:href="@{/admin/admissions/{id}(id=${app.id})}"
+                               class="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline">
+                                View Details &rarr;
+                            </a>
                         </td>
 
                         <td class="py-4 px-4 align-top">

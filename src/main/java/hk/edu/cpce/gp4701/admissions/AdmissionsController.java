@@ -51,7 +51,13 @@ public class AdmissionsController {
     public String detail(@PathVariable Long id, Model model) {
         AdmissionApplication app = applicationRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
+        int seatLimit = app.getProgrammeLevel().getSeatLimit();
+        long occupiedSeats = applicationRepository.countOccupiedSeats(app.getProgrammeLevel().getId());
         model.addAttribute("app", app);
+        model.addAttribute("occupiedSeats", occupiedSeats);
+        model.addAttribute("seatLimit", seatLimit);
+        model.addAttribute("seatOccupancyRate",
+                seatLimit > 0 ? (double) occupiedSeats / seatLimit * 100 : null);
         return "admissions/detail";
     }
 
