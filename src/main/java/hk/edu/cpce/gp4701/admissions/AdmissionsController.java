@@ -64,7 +64,8 @@ public class AdmissionsController {
     @GetMapping
     public String list(@RequestParam(required = false) Long programmeId,
                        @RequestParam(required = false) Integer level,
-                       @RequestParam(required = false) String status,
+                       @RequestParam(required = false) String decision,
+                       @RequestParam(required = false) String publishState,
                        Model model) {
         List<ProgrammeLevel> allLevels = programmeLevelRepository.findAll();
         allLevels.sort(Comparator.comparing((ProgrammeLevel pl) -> pl.getProgramme().getId())
@@ -102,7 +103,8 @@ public class AdmissionsController {
         List<AdmissionApplication> applications = allApplications.stream()
                 .filter(app -> programmeId == null || app.getProgrammeLevel().getProgramme().getId().equals(programmeId))
                 .filter(app -> level == null || app.getProgrammeLevel().getLevel().intValue() == level)
-                .filter(app -> matchesStatus(app, status))
+                .filter(app -> matchesDecision(app, decision))
+                .filter(app -> matchesPublishState(app, publishState))
                 .toList();
 
         model.addAttribute("quotaStats", quotaStats);
@@ -112,19 +114,30 @@ public class AdmissionsController {
         model.addAttribute("members", accountRepository.findByRoleOrderByIdDesc("MEMBER"));
         model.addAttribute("filterProgrammeId", programmeId);
         model.addAttribute("filterLevel", level);
-        model.addAttribute("filterStatus", status);
+        model.addAttribute("filterDecision", decision);
+        model.addAttribute("filterPublishState", publishState);
 
         return "admissions/list";
     }
 
-    private boolean matchesStatus(AdmissionApplication app, String status) {
-        if (status == null || status.isBlank()) {
+    private boolean matchesDecision(AdmissionApplication app, String decision) {
+        if (decision == null || decision.isBlank()) {
             return true;
         }
-        if ("UNPUBLISHED".equalsIgnoreCase(status)) {
+        return app.getDecision() != null && app.getDecision().equalsIgnoreCase(decision);
+    }
+
+    private boolean matchesPublishState(AdmissionApplication app, String publishState) {
+        if (publishState == null || publishState.isBlank()) {
+            return true;
+        }
+        if ("PUBLISHED".equalsIgnoreCase(publishState)) {
+            return app.getPublishedAt() != null;
+        }
+        if ("UNPUBLISHED".equalsIgnoreCase(publishState)) {
             return app.getPublishedAt() == null;
         }
-        return app.getDecision() != null && app.getDecision().equalsIgnoreCase(status);
+        return true;
     }
 
     @PostMapping("/{id}/decision")
