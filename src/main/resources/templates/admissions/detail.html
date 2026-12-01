@@ -104,6 +104,9 @@
                         <p class="text-xs text-slate-400 font-mono mt-2">
                             Published at: <span th:text="${#temporals.format(app.publishedAt, 'yyyy-MM-dd HH:mm')}">2026-11-28 10:00</span> HKT
                         </p>
+                        <p class="text-xs text-amber-600 mt-2">
+                            Result is locked — unpublish it from the admissions list before changing the decision.
+                        </p>
                     </div>
                     <div th:if="${app.publishedAt == null}">
                         <span class="inline-block bg-amber-50 text-amber-700 text-xs font-bold px-3 py-1 rounded-full">
@@ -126,10 +129,13 @@
                 </div>
 
                 <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-2">Seat Occupancy</span>
-                    <p class="text-sm text-slate-700">
-                        Counts toward the seat limit while decision is Success and the offer is not Declined (BR07 / BR09).
+                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-2">Seat Occupancy Rate</span>
+                    <p th:if="${seatOccupancyRate != null}" class="text-sm font-bold text-slate-900">
+                        <span th:text="${#numbers.formatDecimal(seatOccupancyRate, 1, 1)} + '%'">0.0%</span>
+                        <span class="font-normal text-slate-600"
+                              th:text="'(' + ${occupiedSeats} + ' / ' + ${seatLimit} + ' seats)'">(0 / 0 seats)</span>
                     </p>
+                    <p th:if="${seatOccupancyRate == null}" class="text-sm font-semibold text-slate-500">Not available (seat limit is zero).</p>
                 </div>
             </div>
         </section>

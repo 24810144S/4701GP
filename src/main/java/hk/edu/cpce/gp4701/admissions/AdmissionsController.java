@@ -51,14 +51,21 @@ public class AdmissionsController {
     public String detail(@PathVariable Long id, Model model) {
         AdmissionApplication app = applicationRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
+        int seatLimit = app.getProgrammeLevel().getSeatLimit();
+        long occupiedSeats = applicationRepository.countOccupiedSeats(app.getProgrammeLevel().getId());
         model.addAttribute("app", app);
+        model.addAttribute("occupiedSeats", occupiedSeats);
+        model.addAttribute("seatLimit", seatLimit);
+        model.addAttribute("seatOccupancyRate",
+                seatLimit > 0 ? (double) occupiedSeats / seatLimit * 100 : null);
         return "admissions/detail";
     }
 
     @GetMapping
     public String list(@RequestParam(required = false) Long programmeId,
                        @RequestParam(required = false) Integer level,
-                       @RequestParam(required = false) String status,
+                       @RequestParam(required = false) String decision,
+                       @RequestParam(required = false) String publishState,
                        Model model) {
         List<ProgrammeLevel> allLevels = programmeLevelRepository.findAll();
         allLevels.sort(Comparator.comparing((ProgrammeLevel pl) -> pl.getProgramme().getId())
@@ -96,7 +103,8 @@ public class AdmissionsController {
         List<AdmissionApplication> applications = allApplications.stream()
                 .filter(app -> programmeId == null || app.getProgrammeLevel().getProgramme().getId().equals(programmeId))
                 .filter(app -> level == null || app.getProgrammeLevel().getLevel().intValue() == level)
-                .filter(app -> matchesStatus(app, status))
+                .filter(app -> matchesDecision(app, decision))
+                .filter(app -> matchesPublishState(app, publishState))
                 .toList();
 
         model.addAttribute("quotaStats", quotaStats);
@@ -106,19 +114,30 @@ public class AdmissionsController {
         model.addAttribute("members", accountRepository.findByRoleOrderByIdDesc("MEMBER"));
         model.addAttribute("filterProgrammeId", programmeId);
         model.addAttribute("filterLevel", level);
-        model.addAttribute("filterStatus", status);
+        model.addAttribute("filterDecision", decision);
+        model.addAttribute("filterPublishState", publishState);
 
         return "admissions/list";
     }
 
-    private boolean matchesStatus(AdmissionApplication app, String status) {
-        if (status == null || status.isBlank()) {
+    private boolean matchesDecision(AdmissionApplication app, String decision) {
+        if (decision == null || decision.isBlank()) {
             return true;
         }
-        if ("UNPUBLISHED".equalsIgnoreCase(status)) {
+        return app.getDecision() != null && app.getDecision().equalsIgnoreCase(decision);
+    }
+
+    private boolean matchesPublishState(AdmissionApplication app, String publishState) {
+        if (publishState == null || publishState.isBlank()) {
+            return true;
+        }
+        if ("PUBLISHED".equalsIgnoreCase(publishState)) {
+            return app.getPublishedAt() != null;
+        }
+        if ("UNPUBLISHED".equalsIgnoreCase(publishState)) {
             return app.getPublishedAt() == null;
         }
-        return app.getDecision() != null && app.getDecision().equalsIgnoreCase(status);
+        return true;
     }
 
     @PostMapping("/{id}/decision")
@@ -133,6 +152,12 @@ public class AdmissionsController {
 
         AdmissionApplication app = applicationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
+
+        if (app.getPublishedAt() != null) {
+            redirectAttributes.addFlashAttribute("error",
+                    "Application #" + id + " is already published. Unpublish the result first to change the decision.");
+            return "redirect:/admin/admissions";
+        }
 
         String normalizedDecision;
         if ("Success".equalsIgnoreCase(decision)) {
@@ -221,15 +246,42 @@ public class AdmissionsController {
         }
 
         boolean isRepublish = (app.getPublishedAt() != null);
-        app.setPublishedAt(LocalDateTime.now(HKT));
-        applicationRepository.save(app);
+        if (!isRepublish) {
+            app.setPublishedAt(LocalDateTime.now(HKT));
+            applicationRepository.save(app);
+        }
 
         // Send the result-published notification email (BR06 / BR10)
         emailNotificationService.sendAdmissionResultPublishedEmail(app);
 
-        String actionLabel = isRepublish ? "re-published" : "published";
-        redirectAttributes.addFlashAttribute("success",
-                "Application #" + id + " result (" + app.getDecision() + ") " + actionLabel + " and notification sent.");
+        String message = isRepublish
+                ? "Application #" + id + " notification re-sent (original publish time kept)."
+                : "Application #" + id + " result (" + app.getDecision() + ") published and notification sent.";
+        redirectAttributes.addFlashAttribute("success", message);
+        return "redirect:/admin/admissions";
+    }
+
+    // Withdraw a published result so the decision can be edited and re-published.
+    @PostMapping("/{id}/unpublish")
+    @Transactional
+    public String unpublish(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        AdmissionApplication app = applicationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
+
+        if (app.getPublishedAt() == null) {
+            redirectAttributes.addFlashAttribute("error",
+                    "Application #" + id + " is not published.");
+            return "redirect:/admin/admissions";
+        }
+
+        app.setPublishedAt(null);
+        applicationRepository.save(app);
+
+        String message = "Application #" + id + " unpublished; the applicant can no longer see the result."
+                + (app.getOfferResponse() != null
+                        ? " Note: the applicant already responded (" + app.getOfferResponse() + "), which is kept."
+                        : "");
+        redirectAttributes.addFlashAttribute("success", message);
         return "redirect:/admin/admissions";
     }
 
