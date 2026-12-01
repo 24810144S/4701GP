@@ -64,28 +64,43 @@ public class AdmissionsController {
         allLevels.sort(Comparator.comparing((ProgrammeLevel pl) -> pl.getProgramme().getId())
                 .thenComparing(ProgrammeLevel::getLevel));
 
+        List<AdmissionApplication> allApplications =
+                applicationRepository.findAllWithDetailsOrderBySubmittedAtDesc();
+
+        Map<Long, Long> waitlistedByLevelId = new LinkedHashMap<>();
+        for (AdmissionApplication app : allApplications) {
+            if ("WAIT".equalsIgnoreCase(app.getDecision())) {
+                waitlistedByLevelId.merge(app.getProgrammeLevel().getId(), 1L, Long::sum);
+            }
+        }
+
         List<QuotaStat> quotaStats = new ArrayList<>();
         Map<Long, Programme> programmeMap = new LinkedHashMap<>();
+        Map<Long, Long> remainingByLevelId = new LinkedHashMap<>();
 
         for (ProgrammeLevel pl : allLevels) {
             programmeMap.putIfAbsent(pl.getProgramme().getId(), pl.getProgramme());
             long occupied = applicationRepository.countOccupiedSeats(pl.getId());
+            long waitlisted = waitlistedByLevelId.getOrDefault(pl.getId(), 0L);
+            remainingByLevelId.put(pl.getId(), Math.max(0, pl.getSeatLimit() - occupied));
             quotaStats.add(new QuotaStat(
+                    pl.getProgramme().getId(),
                     pl.getProgramme().getName(),
                     pl.getLevel(),
                     pl.getSeatLimit(),
-                    occupied
+                    occupied,
+                    waitlisted
             ));
         }
 
-        List<AdmissionApplication> applications = applicationRepository.findAllWithDetailsOrderBySubmittedAtDesc()
-                .stream()
+        List<AdmissionApplication> applications = allApplications.stream()
                 .filter(app -> programmeId == null || app.getProgrammeLevel().getProgramme().getId().equals(programmeId))
                 .filter(app -> level == null || app.getProgrammeLevel().getLevel().intValue() == level)
                 .filter(app -> matchesStatus(app, status))
                 .toList();
 
         model.addAttribute("quotaStats", quotaStats);
+        model.addAttribute("remainingByLevelId", remainingByLevelId);
         model.addAttribute("programmes", new ArrayList<>(programmeMap.values()));
         model.addAttribute("applications", applications);
         model.addAttribute("members", accountRepository.findByRoleOrderByIdDesc("MEMBER"));
@@ -153,6 +168,46 @@ public class AdmissionsController {
         return "redirect:/admin/admissions";
     }
 
+    // BR09: Promote a waitlisted applicant to Success when a seat is available.
+    @PostMapping("/{id}/promote")
+    @Transactional
+    public String promote(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        AdmissionApplication app = applicationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
+
+        if (!"WAIT".equalsIgnoreCase(app.getDecision())) {
+            redirectAttributes.addFlashAttribute("error",
+                    "Only waitlisted (WAIT) applications can be promoted.");
+            return "redirect:/admin/admissions";
+        }
+
+        if (app.getPublishedAt() == null) {
+            redirectAttributes.addFlashAttribute("error",
+                    "Only published Wait results can be promoted (BR09). Publish Application #" + id + " first.");
+            return "redirect:/admin/admissions";
+        }
+
+        ProgrammeLevel pl = app.getProgrammeLevel();
+        long occupied = applicationRepository.countOccupiedSeats(pl.getId());
+        if (occupied >= pl.getSeatLimit()) {
+            redirectAttributes.addFlashAttribute("error",
+                    "Cannot promote Application #" + id + ": no seats left for "
+                            + pl.getProgramme().getName() + " S" + pl.getLevel()
+                            + " (" + occupied + "/" + pl.getSeatLimit() + ") (BR07 / BR09).");
+            return "redirect:/admin/admissions";
+        }
+
+        // BR09: saving the promotion publishes the updated Success result and notifies the applicant
+        app.setDecision("SUCCESS");
+        app.setPublishedAt(LocalDateTime.now(HKT));
+        applicationRepository.save(app);
+        emailNotificationService.sendAdmissionResultPublishedEmail(app);
+
+        redirectAttributes.addFlashAttribute("success",
+                "Application #" + id + " promoted from WAIT to SUCCESS, result published and notification sent (BR09).");
+        return "redirect:/admin/admissions";
+    }
+
     @PostMapping("/{id}/publish")
     @Transactional
     public String publishOne(@PathVariable Long id, RedirectAttributes redirectAttributes) {
@@ -169,7 +224,7 @@ public class AdmissionsController {
         app.setPublishedAt(LocalDateTime.now(HKT));
         applicationRepository.save(app);
 
-        // 呼叫第 3 封結果公布通知信 (BR06 / BR10)
+        // Send the result-published notification email (BR06 / BR10)
         emailNotificationService.sendAdmissionResultPublishedEmail(app);
 
         String actionLabel = isRepublish ? "re-published" : "published";
@@ -191,7 +246,7 @@ public class AdmissionsController {
                 applicationRepository.save(app);
                 publishedCount++;
 
-                // 批次發送結果公布通知信 (BR06 / BR10)
+                // Batch-send result-published notification emails (BR06 / BR10)
                 emailNotificationService.sendAdmissionResultPublishedEmail(app);
             }
         }

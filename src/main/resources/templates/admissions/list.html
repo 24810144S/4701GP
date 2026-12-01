@@ -8,10 +8,10 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-<!-- 共用導航列 -->
+<!-- Shared navbar -->
 <div th:replace="~{fragments/layout :: navbar}"></div>
 
-<!-- 頁面標題橫幅 -->
+<!-- Page header banner -->
 <header class="bg-slate-900 text-white border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div>
@@ -59,6 +59,7 @@
                 <div class="text-right">
                     <p class="text-xs text-slate-600">
                         Occupied: <strong class="text-slate-900" th:text="${stat.occupied}">0</strong> / <span th:text="${stat.seatLimit}">30</span>
+                        <span class="text-slate-400">&middot;</span> Waitlist: <span class="font-semibold text-slate-700" th:text="${stat.waitlisted}">0</span>
                     </p>
                     <span class="inline-block mt-1 px-2 py-0.5 rounded text-xs font-semibold"
                           th:with="left=${stat.seatLimit - stat.occupied}"
@@ -66,6 +67,11 @@
                           th:text="${left} + ' seats left'">
                         30 seats left
                     </span>
+                    <a th:if="${stat.waitlisted > 0 and stat.seatLimit - stat.occupied > 0}"
+                       th:href="@{/admin/admissions(programmeId=${stat.programmeId}, level=${stat.level}, status='WAIT')}"
+                       class="inline-block mt-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline">
+                        Promote from waitlist &rarr;
+                    </a>
                 </div>
             </div>
         </div>
@@ -173,6 +179,13 @@
                             <div class="font-medium text-slate-900" th:text="${app.programmeLevel.programme.name}">CIS Demo Programme</div>
                             <span class="inline-block mt-1 px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-xs font-semibold"
                                   th:text="'S' + ${app.programmeLevel.level}">S1</span>
+                            <div class="text-xs mt-1 font-semibold"
+                                 th:with="left=${remainingByLevelId[app.programmeLevel.id]}"
+                                 th:if="${left != null}"
+                                 th:classappend="${left > 0} ? 'text-emerald-600' : 'text-rose-600'"
+                                 th:text="${left == 1 ? '1 seat left' : left + ' seats left'}">
+                                30 seats left
+                            </div>
                         </td>
 
                         <td class="py-4 px-4 align-top">
@@ -191,8 +204,16 @@
                             </span>
                         </td>
 
-                        <td class="py-4 px-4 align-top text-slate-600">
-                            <span th:text="${app.offerResponse != null ? app.offerResponse : '—'}">—</span>
+                        <td class="py-4 px-4 align-top">
+                            <span th:if="${#strings.equalsIgnoreCase(app.offerResponse, 'ACCEPTED')}"
+                                  class="inline-block px-2.5 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-xs font-semibold">
+                                Accepted
+                            </span>
+                            <span th:if="${#strings.equalsIgnoreCase(app.offerResponse, 'DECLINED')}"
+                                  class="inline-block px-2.5 py-0.5 bg-rose-100 text-rose-700 rounded-full text-xs font-semibold">
+                                Declined
+                            </span>
+                            <span th:if="${app.offerResponse == null}" class="text-xs text-slate-400">&mdash;</span>
                         </td>
 
                         <td class="py-4 px-4 align-top">
@@ -207,6 +228,19 @@
                                     Save
                                 </button>
                             </form>
+                            <div th:if="${#strings.equalsIgnoreCase(app.decision, 'WAIT') and app.publishedAt != null and remainingByLevelId[app.programmeLevel.id] != null and remainingByLevelId[app.programmeLevel.id] > 0}"
+                                 class="mt-1.5 flex items-center gap-2">
+                                <span class="inline-block px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full text-[11px] font-semibold">
+                                    Ready to promote
+                                </span>
+                                <form th:action="@{/admin/admissions/{id}/promote(id=${app.id})}" method="post" class="inline">
+                                    <button type="submit"
+                                            onclick="return confirm('Promote this waitlisted applicant to Success?')"
+                                            class="bg-amber-500 hover:bg-amber-400 text-slate-900 text-xs font-semibold px-2.5 py-1 rounded-lg transition">
+                                        Promote &rarr;
+                                    </button>
+                                </form>
+                            </div>
                         </td>
 
                         <td class="py-4 px-4 align-top text-right">
@@ -292,7 +326,7 @@
     </section>
 </main>
 
-<!-- 共用頁尾 -->
+<!-- Shared footer -->
 <div th:replace="~{fragments/layout :: footer}"></div>
 
 <script>
