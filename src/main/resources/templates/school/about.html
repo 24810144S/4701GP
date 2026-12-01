@@ -125,16 +125,21 @@
             </div>
             <h2 class="text-2xl font-bold text-slate-900 mb-4">Location Map &amp; Accessibility</h2>
             <div class="grid md:grid-cols-5 gap-6 items-center">
-                <!-- 地圖圖片占位區 (可替換為實際 <img src="/images/campus-map.png">) -->
-                <div class="md:col-span-3 bg-slate-100 border-2 border-dashed border-slate-300 rounded-xl h-64 flex flex-col items-center justify-center text-center p-6 relative overflow-hidden">
-                    <svg class="w-10 h-10 text-red-500 mb-2" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                    </svg>
-                    <p class="font-bold text-slate-800 text-sm">CIS Campus Map Placeholder</p>
-                    <p class="text-xs text-slate-500 mt-1">88 Tat Chee Avenue, Kowloon Tong, Kowloon, Hong Kong</p>
-                    <span class="mt-3 inline-block bg-white border border-slate-200 text-slate-600 text-[11px] px-2.5 py-1 rounded">
-                        5 mins walk from Kowloon Tong MTR Station (Exit C)
-                    </span>
+                <!-- Campus map: 88 Tat Chee Avenue, Kowloon Tong (22.338691 N, 114.173021 E) -->
+                <div class="md:col-span-3 relative rounded-xl h-64 overflow-hidden border border-slate-200 bg-slate-100">
+                    <iframe
+                        title="CIS Campus Map - 88 Tat Chee Avenue, Kowloon Tong"
+                        class="absolute inset-0 w-full h-full border-0"
+                        src="https://www.google.com/maps?q=22.338691,114.173021&amp;z=17&amp;hl=en&amp;output=embed"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen>
+                    </iframe>
+                    <div class="absolute bottom-3 left-3 right-3">
+                        <span class="inline-block bg-white/95 border border-slate-200 text-slate-700 text-[11px] px-2.5 py-1 rounded shadow-sm">
+                            22.338691&deg; N, 114.173021&deg; E &bull; 5 mins walk from Kowloon Tong MTR Station (Exit C)
+                        </span>
+                    </div>
                 </div>
 
                 <!-- 地址與交通資訊 -->

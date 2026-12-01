@@ -95,15 +95,15 @@
 
                         <!-- 已公布 -->
                         <div th:if="${app.publishedAt != null}">
-                            <span th:if="${app.decision == 'Success'}"
+                            <span th:if="${#strings.equalsIgnoreCase(app.decision, 'SUCCESS')}"
                                   class="inline-block bg-emerald-100 text-emerald-800 text-sm font-extrabold px-3.5 py-1 rounded-full">
                                 Success (Offer Granted)
                             </span>
-                            <span th:if="${app.decision == 'Fail'}"
+                            <span th:if="${#strings.equalsIgnoreCase(app.decision, 'FAIL')}"
                                   class="inline-block bg-red-100 text-red-700 text-sm font-extrabold px-3.5 py-1 rounded-full">
                                 Fail (Unsuccessful)
                             </span>
-                            <span th:if="${app.decision == 'Wait'}"
+                            <span th:if="${#strings.equalsIgnoreCase(app.decision, 'WAIT')}"
                                   class="inline-block bg-amber-100 text-amber-800 text-sm font-extrabold px-3.5 py-1 rounded-full">
                                 Wait (Waitlisted)
                             </span>
@@ -145,7 +145,7 @@
                 </div>
 
                 <!-- 接受 / 拒絕操作區 (U12 / BR08: 只有已發佈的 Success 且尚未回應時才顯示按鈕) -->
-                <div th:if="${app.publishedAt != null and app.decision == 'Success' and app.offerResponse == null}"
+                <div th:if="${app.publishedAt != null and #strings.equalsIgnoreCase(app.decision, 'SUCCESS') and app.offerResponse == null}"
                      class="p-5 rounded-xl bg-amber-50 border border-amber-200 space-y-4">
                     <div>
                         <h3 class="font-bold text-amber-950 text-base">Congratulations! Please Respond to Your Admission Offer</h3>
