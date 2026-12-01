@@ -115,8 +115,8 @@ public class IdentityController {
 
         accountRepository.save(account);
 
-        // 呼叫成員 E 的郵件服務寄出 6 位數 OTP 驗證信 (BR10)
-        emailNotificationService.sendRegistrationOtp(normalizedEmail, trimmedName, rawCode);
+        // 呼叫成員 E 的郵件服務寄出 6 位數 OTP 驗證信 (FR02 / BR02 / BR10)
+        emailNotificationService.sendRegistrationOtpEmail(normalizedEmail, trimmedName, rawCode);
 
         String encodedEmail = UriUtils.encodeQueryParam(normalizedEmail, StandardCharsets.UTF_8);
         return "redirect:/verify-email?email=" + encodedEmail;
