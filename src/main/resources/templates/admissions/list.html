@@ -223,7 +223,8 @@
                         </td>
 
                         <td class="py-4 px-4 align-top">
-                            <form th:action="@{/admin/admissions/{id}/decision(id=${app.id})}" method="post" class="flex items-center gap-2">
+                            <form th:if="${app.publishedAt == null}"
+                                  th:action="@{/admin/admissions/{id}/decision(id=${app.id})}" method="post" class="flex items-center gap-2">
                                 <select name="decision" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
                                     <option value="" disabled th:selected="${app.decision == null or #strings.isEmpty(app.decision)}">Select...</option>
                                     <option value="Success" th:selected="${app.decision != null and #strings.equalsIgnoreCase(app.decision, 'SUCCESS')}">Success</option>
@@ -234,6 +235,9 @@
                                     Save
                                 </button>
                             </form>
+                            <div th:if="${app.publishedAt != null}" class="text-xs text-slate-400">
+                                Published — unpublish to change
+                            </div>
                             <div th:if="${#strings.equalsIgnoreCase(app.decision, 'WAIT') and app.publishedAt != null and remainingByLevelId[app.programmeLevel.id] != null and remainingByLevelId[app.programmeLevel.id] > 0}"
                                  class="mt-1.5 flex items-center gap-2">
                                 <span class="inline-block px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full text-[11px] font-semibold">
@@ -255,11 +259,22 @@
                             </span>
                             <form th:if="${app.decision != null and !#strings.isEmpty(app.decision)}"
                                   th:action="@{/admin/admissions/{id}/publish(id=${app.id})}" method="post" class="inline">
-                                <button type="submit"
-                                        th:text="${app.publishedAt == null ? 'Publish' : 'Re-Publish'}"
-                                        th:classappend="${app.publishedAt == null ? 'bg-blue-600 hover:bg-blue-700' : 'bg-indigo-600 hover:bg-indigo-700'}"
-                                        class="text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition">
+                                <button th:if="${app.publishedAt == null}" type="submit"
+                                        class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition">
                                     Publish
+                                </button>
+                                <button th:if="${app.publishedAt != null}" type="submit"
+                                        onclick="return confirm('Re-send the result notification email to the applicant?')"
+                                        class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition">
+                                    Resend Email
+                                </button>
+                            </form>
+                            <form th:if="${app.publishedAt != null}"
+                                  th:action="@{/admin/admissions/{id}/unpublish(id=${app.id})}" method="post" class="inline ml-1.5">
+                                <button type="submit"
+                                        onclick="return confirm('Unpublish this result? The applicant will no longer see it until re-published.')"
+                                        class="bg-white border border-rose-300 text-rose-600 hover:bg-rose-50 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                                    Unpublish
                                 </button>
                             </form>
                         </td>

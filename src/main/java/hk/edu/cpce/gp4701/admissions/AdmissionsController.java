@@ -140,6 +140,12 @@ public class AdmissionsController {
         AdmissionApplication app = applicationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
 
+        if (app.getPublishedAt() != null) {
+            redirectAttributes.addFlashAttribute("error",
+                    "Application #" + id + " is already published. Unpublish the result first to change the decision.");
+            return "redirect:/admin/admissions";
+        }
+
         String normalizedDecision;
         if ("Success".equalsIgnoreCase(decision)) {
             normalizedDecision = "SUCCESS";
@@ -227,15 +233,42 @@ public class AdmissionsController {
         }
 
         boolean isRepublish = (app.getPublishedAt() != null);
-        app.setPublishedAt(LocalDateTime.now(HKT));
-        applicationRepository.save(app);
+        if (!isRepublish) {
+            app.setPublishedAt(LocalDateTime.now(HKT));
+            applicationRepository.save(app);
+        }
 
         // Send the result-published notification email (BR06 / BR10)
         emailNotificationService.sendAdmissionResultPublishedEmail(app);
 
-        String actionLabel = isRepublish ? "re-published" : "published";
-        redirectAttributes.addFlashAttribute("success",
-                "Application #" + id + " result (" + app.getDecision() + ") " + actionLabel + " and notification sent.");
+        String message = isRepublish
+                ? "Application #" + id + " notification re-sent (original publish time kept)."
+                : "Application #" + id + " result (" + app.getDecision() + ") published and notification sent.";
+        redirectAttributes.addFlashAttribute("success", message);
+        return "redirect:/admin/admissions";
+    }
+
+    // Withdraw a published result so the decision can be edited and re-published.
+    @PostMapping("/{id}/unpublish")
+    @Transactional
+    public String unpublish(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        AdmissionApplication app = applicationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
+
+        if (app.getPublishedAt() == null) {
+            redirectAttributes.addFlashAttribute("error",
+                    "Application #" + id + " is not published.");
+            return "redirect:/admin/admissions";
+        }
+
+        app.setPublishedAt(null);
+        applicationRepository.save(app);
+
+        String message = "Application #" + id + " unpublished; the applicant can no longer see the result."
+                + (app.getOfferResponse() != null
+                        ? " Note: the applicant already responded (" + app.getOfferResponse() + "), which is kept."
+                        : "");
+        redirectAttributes.addFlashAttribute("success", message);
         return "redirect:/admin/admissions";
     }
 
