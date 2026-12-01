@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.UriUtils;
 
 import hk.edu.cpce.gp4701.model.Account;
+import hk.edu.cpce.gp4701.notification.EmailNotificationService;
 
 @Controller
 public class IdentityController {
@@ -27,11 +28,14 @@ public class IdentityController {
 
     private final AccountRepository accountRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailNotificationService emailNotificationService;
 
     public IdentityController(AccountRepository accountRepository,
-                              PasswordEncoder passwordEncoder) {
+                              PasswordEncoder passwordEncoder,
+                              EmailNotificationService emailNotificationService) {
         this.accountRepository = accountRepository;
         this.passwordEncoder = passwordEncoder;
+        this.emailNotificationService = emailNotificationService;
     }
 
     @GetMapping("/register")
@@ -111,10 +115,8 @@ public class IdentityController {
 
         accountRepository.save(account);
 
-        // TODO: 待成員 E 完成 EmailService 後，改為呼叫 emailService.sendVerificationCode(normalizedEmail, rawCode);
-        System.out.println("==========================================");
-        System.out.println("[DEV EMAIL] Verification code for " + normalizedEmail + " : " + rawCode);
-        System.out.println("==========================================");
+        // 呼叫成員 E 的郵件服務寄出 6 位數 OTP 驗證信 (BR10)
+        emailNotificationService.sendRegistrationOtp(normalizedEmail, trimmedName, rawCode);
 
         String encodedEmail = UriUtils.encodeQueryParam(normalizedEmail, StandardCharsets.UTF_8);
         return "redirect:/verify-email?email=" + encodedEmail;
