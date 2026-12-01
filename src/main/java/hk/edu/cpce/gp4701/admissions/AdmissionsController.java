@@ -170,7 +170,7 @@ public class AdmissionsController {
         applicationRepository.save(app);
 
         // 呼叫第 3 封結果公布通知信 (BR06 / BR10)
-        emailNotificationService.sendResultPublishedNotification(app);
+        emailNotificationService.sendAdmissionResultPublishedEmail(app);
 
         String actionLabel = isRepublish ? "re-published" : "published";
         redirectAttributes.addFlashAttribute("success",
@@ -192,7 +192,7 @@ public class AdmissionsController {
                 publishedCount++;
 
                 // 批次發送結果公布通知信 (BR06 / BR10)
-                emailNotificationService.sendResultPublishedNotification(app);
+                emailNotificationService.sendAdmissionResultPublishedEmail(app);
             }
         }
 
