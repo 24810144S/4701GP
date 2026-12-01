@@ -181,6 +181,12 @@ public class AdmissionsController {
             return "redirect:/admin/admissions";
         }
 
+        if (app.getPublishedAt() == null) {
+            redirectAttributes.addFlashAttribute("error",
+                    "Only published Wait results can be promoted (BR09). Publish Application #" + id + " first.");
+            return "redirect:/admin/admissions";
+        }
+
         ProgrammeLevel pl = app.getProgrammeLevel();
         long occupied = applicationRepository.countOccupiedSeats(pl.getId());
         if (occupied >= pl.getSeatLimit()) {
@@ -191,11 +197,14 @@ public class AdmissionsController {
             return "redirect:/admin/admissions";
         }
 
+        // BR09: saving the promotion publishes the updated Success result and notifies the applicant
         app.setDecision("SUCCESS");
+        app.setPublishedAt(LocalDateTime.now(HKT));
         applicationRepository.save(app);
+        emailNotificationService.sendAdmissionResultPublishedEmail(app);
 
         redirectAttributes.addFlashAttribute("success",
-                "Application #" + id + " promoted from WAIT to SUCCESS. Publish the result to notify the applicant (BR09).");
+                "Application #" + id + " promoted from WAIT to SUCCESS, result published and notification sent (BR09).");
         return "redirect:/admin/admissions";
     }
 
