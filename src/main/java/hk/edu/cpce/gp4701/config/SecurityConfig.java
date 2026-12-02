@@ -20,7 +20,7 @@ public class SecurityConfig {
                 .requestMatchers("/", "/school/**", "/register", "/verify-email",
                         "/login", "/css/**", "/images/**", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers("/profile", "/applications", "/applications/**").hasRole("MEMBER")
+                .requestMatchers("/profile", "/application", "/application/**").hasRole("MEMBER")
                 .requestMatchers("/signed-in").hasAnyRole("MEMBER", "ADMIN")
                 .anyRequest().denyAll())
             .formLogin(login -> login
