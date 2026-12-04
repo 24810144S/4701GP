@@ -17,7 +17,7 @@
             <span class="text-amber-400 font-bold text-xs uppercase tracking-wider">Admissions &amp; Quotas (BR01)</span>
             <h1 class="text-3xl font-extrabold mt-1">Admission Requirements &amp; Seat Limits (S1–S6)</h1>
             <p class="text-slate-300 max-w-2xl mt-2 text-sm leading-relaxed">
-                Review entry criteria, programme application deadlines (Hong Kong Time), and maximum available seats per secondary level before submitting your online application.
+                Review entry criteria, programme application deadlines (Hong Kong Time), and remaining seats per secondary level before submitting your online application. Remaining seats update when an offer is accepted or declined.
             </p>
         </div>
     </header>
@@ -29,8 +29,8 @@
         <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-6 py-5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3">
                 <div>
-                    <h2 class="text-xl font-bold text-slate-900">1. Programme Deadlines &amp; Maximum Seat Limits (S1 – S6)</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">All deadlines follow Hong Kong Time (HKT / UTC+8).</p>
+                    <h2 class="text-xl font-bold text-slate-900">1. Programme Deadlines &amp; Available Seats (S1 – S6)</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">All deadlines follow Hong Kong Time (HKT / UTC+8). Seat figures show remaining / maximum.</p>
                 </div>
                 <span class="text-xs bg-slate-100 text-slate-700 font-semibold px-3 py-1 rounded-full border border-slate-200">
                     Total School Capacity: ~1,000 Students
@@ -76,10 +76,12 @@
                         </span>
                     </td>
 
-                    <!-- S1 到 S6 各年級名額上限 -->
+                    <!-- S1 to S6 remaining seats / maximum limit -->
                     <td th:each="lvl : ${entry.value}" class="py-4 px-3 text-center font-mono text-slate-700">
-                        <span class="inline-block bg-slate-100 px-2.5 py-1 rounded font-semibold"
-                        th:text="${lvl.seatLimit}">40</span>
+                        <span class="inline-block px-2.5 py-1 rounded font-semibold"
+                              th:with="left=${remainingByLevelId[lvl.id]}"
+                              th:classappend="${left > 0} ? 'bg-slate-100 text-slate-700' : 'bg-rose-50 text-rose-700'"
+                              th:text="${left} + ' / ' + ${lvl.seatLimit}">40 / 40</span>
                     </td>
 
                     <!-- Apply 入口按鈕 -->
