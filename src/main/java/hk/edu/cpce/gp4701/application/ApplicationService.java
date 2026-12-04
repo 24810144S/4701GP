@@ -23,17 +23,27 @@ public class ApplicationService {
     }
 
     @Transactional
-    public AdmissionApplication submitApplication(Account member, Long programmeId, Integer level) throws Exception {
+    public AdmissionApplication submitApplication(Account member, Long programmeId, Integer level) {
+        // 1. Locate the correct ProgrammeLevel using dual type-safe numeric comparisons
         ProgrammeLevel progLevel = programmeLevels.findAll().stream()
-                .filter(pl -> pl.getProgramme().getId().equals(programmeId) && pl.getLevel().equals(level))
+                .filter(pl -> pl.getProgramme() != null && 
+                              pl.getProgramme().getId() != null &&
+                              pl.getLevel() != null &&
+                              // Type-Safe comparison for BIGINT (Long)
+                              pl.getProgramme().getId().longValue() == programmeId.longValue() && 
+                              // Type-Safe comparison for TINYINT (Byte/Short/Integer)
+                              pl.getLevel().intValue() == level.intValue())
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("No admission seats are offered for this specific program and level."));
 
+        // 2. BR04 Check: Verify deadline using Hong Kong Time Zone
         LocalDateTime nowHK = LocalDateTime.now(ZoneId.of("Asia/Hong_Kong"));
-        if (nowHK.isAfter(progLevel.getProgramme().getApplicationDeadline())) {
+        if (progLevel.getProgramme().getApplicationDeadline() != null &&
+                nowHK.isAfter(progLevel.getProgramme().getApplicationDeadline())) {
             throw new IllegalStateException("Submission rejected: The application deadline for this program has passed.");
         }
 
+        // 3. Duplicate Prevention: Check if the user already applied for this specific program and grade level
         boolean hasDuplicate = applicationRepository.findByMemberOrderBySubmittedAtDesc(member).stream()
                 .anyMatch(app -> app.getProgrammeLevel().getId().equals(progLevel.getId()));
         
@@ -41,13 +51,14 @@ public class ApplicationService {
             throw new IllegalStateException("Duplicate entry: You have already submitted an application for this program and level.");
         }
 
+        // 4. Populate and save properties
         AdmissionApplication application = new AdmissionApplication();
-        application.setMember(member); // Relationship to Account (assumes JPA @ManyToOne mapping)
+        application.setMember(member);
         application.setProgrammeLevel(progLevel);
         application.setSubmittedAt(nowHK);
-        application.setDecision(null);        
-        application.setPublishedAt(null);      
-        application.setOfferResponse(null);    
+        application.setDecision(null);        // Initial state: Pending
+        application.setPublishedAt(null);      // Initially unpublished
+        application.setOfferResponse(null);    // No response yet
         application.setRespondedAt(null);
 
         return applicationRepository.save(application);
@@ -68,6 +79,7 @@ public class ApplicationService {
             throw new IllegalStateException("Response locked: You have already submitted a response for this offer.");
         }
 
+        // BR08: Save user response with Hong Kong timestamp
         app.setOfferResponse(response);
         app.setRespondedAt(LocalDateTime.now(ZoneId.of("Asia/Hong_Kong")));
         
