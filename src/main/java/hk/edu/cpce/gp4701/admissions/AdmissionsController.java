@@ -155,7 +155,7 @@ public class AdmissionsController {
 
         if (app.getPublishedAt() != null) {
             redirectAttributes.addFlashAttribute("error",
-                    "Application #" + id + " is already published. Unpublish the result first to change the decision.");
+                    "Application #" + id + " is already published. Use Update & Re-Publish to change the decision.");
             return "redirect:/admin/admissions";
         }
 
