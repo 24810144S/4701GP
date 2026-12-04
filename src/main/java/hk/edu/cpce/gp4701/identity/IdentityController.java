@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriUtils;
 
 import hk.edu.cpce.gp4701.model.Account;
@@ -58,6 +59,16 @@ public class IdentityController {
         if (trimmedName.isEmpty() || trimmedHkid.isEmpty() || trimmedPhone.isEmpty()
                 || normalizedEmail.isEmpty() || password.length() < 6) {
             model.addAttribute("error", "Please fill in all required fields (password at least 6 characters).");
+            model.addAttribute("fullName", trimmedName);
+            model.addAttribute("hkid", trimmedHkid);
+            model.addAttribute("phone", trimmedPhone);
+            model.addAttribute("email", normalizedEmail);
+            return "identity/register";
+        }
+
+        // 驗證電話號碼必須為 8 位純數字
+        if (!trimmedPhone.matches("^[0-9]{8}$")) {
+            model.addAttribute("error", "Telephone number must be exactly 8 digits.");
             model.addAttribute("fullName", trimmedName);
             model.addAttribute("hkid", trimmedHkid);
             model.addAttribute("phone", trimmedPhone);
@@ -173,10 +184,68 @@ public class IdentityController {
         return "identity/profile";
     }
 
+    @PostMapping(value = "/profile", params = "action=info")
+    public String updateProfileInfo(Principal principal,
+                                    @RequestParam String fullName,
+                                    @RequestParam String phone,
+                                    RedirectAttributes redirectAttributes) {
+        String trimmedName = fullName.strip();
+        String trimmedPhone = phone.strip();
+
+        if (trimmedName.isEmpty() || trimmedPhone.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "Full name and telephone number cannot be empty.");
+            return "redirect:/profile";
+        }
+
+        if (!trimmedPhone.matches("^[0-9]{8}$")) {
+            redirectAttributes.addFlashAttribute("error", "Telephone number must be exactly 8 digits.");
+            return "redirect:/profile";
+        }
+
+        Account account = accountRepository.findByEmail(principal.getName())
+                .orElseThrow(() -> new IllegalStateException("Account not found"));
+
+        account.setFullName(trimmedName);
+        account.setPhone(trimmedPhone);
+        accountRepository.save(account);
+
+        redirectAttributes.addFlashAttribute("success", "Your profile information has been updated.");
+        return "redirect:/profile";
+    }
+
+    @PostMapping(value = "/profile", params = "action=password")
+    public String updatePassword(Principal principal,
+                                 @RequestParam String currentPassword,
+                                 @RequestParam String newPassword,
+                                 @RequestParam String confirmPassword,
+                                 RedirectAttributes redirectAttributes) {
+        Account account = accountRepository.findByEmail(principal.getName())
+                .orElseThrow(() -> new IllegalStateException("Account not found"));
+
+        if (!passwordEncoder.matches(currentPassword, account.getPasswordHash())) {
+            redirectAttributes.addFlashAttribute("passwordError", "Current password is incorrect.");
+            return "redirect:/profile";
+        }
+        if (newPassword.length() < 6) {
+            redirectAttributes.addFlashAttribute("passwordError", "New password must be at least 6 characters.");
+            return "redirect:/profile";
+        }
+        if (!newPassword.equals(confirmPassword)) {
+            redirectAttributes.addFlashAttribute("passwordError", "New password and confirmation do not match.");
+            return "redirect:/profile";
+        }
+
+        account.setPasswordHash(passwordEncoder.encode(newPassword));
+        accountRepository.save(account);
+
+        redirectAttributes.addFlashAttribute("passwordSuccess", "Your password has been updated successfully.");
+        return "redirect:/profile";
+    }
+
     @GetMapping("/signed-in")
     public String signedIn(Authentication authentication) {
         boolean admin = authentication.getAuthorities().stream()
                 .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
-        return admin ? "redirect:/admin/admissions" : "redirect:/applications";
+        return admin ? "redirect:/admin/admissions" : "redirect:/application";
     }
 }

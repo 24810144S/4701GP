@@ -27,14 +27,24 @@
     <!-- 主內容區 -->
     <main class="max-w-4xl mx-auto w-full px-4 py-10 flex-grow space-y-6">
 
-        <!-- 會員資料唯讀卡片 (U09: 以只读方式显示注册后建立的会员档案) -->
+        <!-- 更新成功提示 -->
+        <div th:if="${success}" class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm flex items-center gap-2 shadow-sm">
+            <span class="font-bold">&#10003;</span>
+            <span th:text="${success}">Profile updated.</span>
+        </div>
+        <div th:if="${passwordSuccess}" class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm flex items-center gap-2 shadow-sm">
+            <span class="font-bold">&#10003;</span>
+            <span th:text="${passwordSuccess}">Password updated.</span>
+        </div>
+
+        <!-- 會員資料展示卡片 -->
         <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-6 py-4 bg-slate-100/70 border-b border-slate-200 flex justify-between items-center">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">Registered Personal &amp; Contact Information</h2>
-                    <p class="text-xs text-slate-500">Read-only profile record verified during CIS membership registration.</p>
+                    <p class="text-xs text-slate-500">Your verified CIS membership profile record.</p>
                 </div>
-                <span class="text-xs font-mono text-slate-400">Read-Only</span>
+                <span class="text-xs font-mono text-slate-400">Member Record</span>
             </div>
 
             <div class="p-6 sm:p-8" th:if="${account != null}">
@@ -63,7 +73,7 @@
                         <dd class="text-base font-semibold text-slate-900" th:text="${account.email}">applicant@example.com</dd>
                     </div>
 
-                    <!-- 驗證時間 (若有提供) -->
+                    <!-- 驗證時間 -->
                     <div class="sm:col-span-2" th:if="${account.verifiedAt != null}">
                         <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Email Verified At</dt>
                         <dd class="text-xs font-mono text-slate-600"
@@ -72,6 +82,19 @@
                         </dd>
                     </div>
                 </dl>
+            </div>
+
+            <!-- 卡片底部修改按鈕區 -->
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <p class="text-xs text-slate-500">Need to update your contact details or change your password?</p>
+                <button type="button"
+                        onclick="openEditModal('info')"
+                        class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs px-4 py-2.5 rounded-lg shadow-sm transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/>
+                    </svg>
+                    Edit Profile &amp; Password
+                </button>
             </div>
         </section>
 
@@ -94,8 +117,198 @@
 
     </main>
 
+    <!-- 修改資料 & 密碼彈窗 (Modal) -->
+    <div id="editProfileModal"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
+         onclick="if(event.target === this) closeEditModal()">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+
+            <!-- Modal 標題列 -->
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold">Account Settings</h3>
+                    <p class="text-xs text-slate-400">Update personal details or change your login password</p>
+                </div>
+                <button type="button" onclick="closeEditModal()"
+                        class="text-slate-400 hover:text-white text-xl leading-none px-2 py-1 rounded-lg transition"
+                        aria-label="Close">
+                    &times;
+                </button>
+            </div>
+
+            <!-- 分頁切換 Tabs -->
+            <div class="flex border-b border-slate-200 bg-slate-50 px-6 pt-2 gap-6 text-sm font-semibold">
+                <button type="button" id="tabBtnInfo" onclick="switchTab('info')"
+                        class="pb-3 border-b-2 border-slate-900 text-slate-900 transition">
+                    Personal Info
+                </button>
+                <button type="button" id="tabBtnPassword" onclick="switchTab('password')"
+                        class="pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+                    Change Password
+                </button>
+            </div>
+
+            <!-- 分頁 1：修改個人資料 -->
+            <div id="panelInfo" class="p-6" th:if="${account != null}">
+                <div th:if="${error}" class="mb-4 bg-rose-50 border border-rose-200 text-rose-800 px-3.5 py-2.5 rounded-lg text-xs flex items-center gap-2">
+                    <span>&#9888;</span>
+                    <span th:text="${error}">Error message</span>
+                </div>
+
+                <form th:action="@{/profile}" method="post" class="space-y-4">
+                    <input type="hidden" name="action" value="info">
+
+                    <div>
+                        <label for="fullName" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Full Name *
+                        </label>
+                        <input id="fullName" name="fullName" type="text" required
+                               th:value="${account.fullName}"
+                               class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    </div>
+
+                    <div>
+                        <label for="phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Telephone Number *
+                        </label>
+                        <input id="phone" name="phone" type="text" inputmode="numeric"
+                                required maxlength="8" pattern="[0-9]{8}"
+                                title="Please enter an 8-digit telephone number"
+                                th:value="${account.phone}"
+                                class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-mono font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    </div>
+
+                    <!-- 鎖定欄位提示 -->
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <div class="bg-slate-100 border border-slate-200 rounded-lg px-3 py-2">
+                            <span class="block text-[10px] font-semibold uppercase text-slate-400">HKID (Locked)</span>
+                            <span class="text-xs font-mono font-semibold text-slate-600" th:text="${account.hkid}">A123456(7)</span>
+                        </div>
+                        <div class="bg-slate-100 border border-slate-200 rounded-lg px-3 py-2">
+                            <span class="block text-[10px] font-semibold uppercase text-slate-400">Email (Locked)</span>
+                            <span class="text-xs font-semibold text-slate-600 truncate block" th:text="${account.email}">applicant@example.com</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 flex justify-end gap-2.5 border-t border-slate-100">
+                        <button type="button" onclick="closeEditModal()"
+                                class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="px-5 py-2 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-lg shadow-sm transition">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 分頁 2：修改密碼 -->
+            <div id="panelPassword" class="p-6 hidden">
+                <div th:if="${passwordError}" class="mb-4 bg-rose-50 border border-rose-200 text-rose-800 px-3.5 py-2.5 rounded-lg text-xs flex items-center gap-2">
+                    <span>&#9888;</span>
+                    <span th:text="${passwordError}">Password error</span>
+                </div>
+
+                <form th:action="@{/profile}" method="post" class="space-y-4">
+                    <input type="hidden" name="action" value="password">
+
+                    <div>
+                        <label for="currentPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Current Password *
+                        </label>
+                        <input id="currentPassword" name="currentPassword" type="password" required
+                               placeholder="Enter your current password"
+                               class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    </div>
+
+                    <div>
+                        <label for="newPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                            New Password *
+                        </label>
+                        <input id="newPassword" name="newPassword" type="password" required minlength="6"
+                               placeholder="At least 6 characters"
+                               class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    </div>
+
+                    <div>
+                        <label for="confirmPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Confirm New Password *
+                        </label>
+                        <input id="confirmPassword" name="confirmPassword" type="password" required minlength="6"
+                               placeholder="Re-enter new password"
+                               class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    </div>
+
+                    <div class="pt-3 flex justify-end gap-2.5 border-t border-slate-100">
+                        <button type="button" onclick="closeEditModal()"
+                                class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="px-5 py-2 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-lg shadow-sm transition">
+                            Update Password
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
     <!-- 共用頁尾 -->
     <div th:replace="~{fragments/layout :: footer}"></div>
+
+    <!-- 彈窗與分頁控制腳本 -->
+    <script th:inline="javascript">
+        const modal = document.getElementById('editProfileModal');
+        const tabBtnInfo = document.getElementById('tabBtnInfo');
+        const tabBtnPassword = document.getElementById('tabBtnPassword');
+        const panelInfo = document.getElementById('panelInfo');
+        const panelPassword = document.getElementById('panelPassword');
+
+        function openEditModal(tab) {
+            switchTab(tab || 'info');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchTab(tab) {
+            if (tab === 'password') {
+                panelInfo.classList.add('hidden');
+                panelPassword.classList.remove('hidden');
+                tabBtnPassword.classList.add('border-slate-900', 'text-slate-900');
+                tabBtnPassword.classList.remove('border-transparent', 'text-slate-500');
+                tabBtnInfo.classList.remove('border-slate-900', 'text-slate-900');
+                tabBtnInfo.classList.add('border-transparent', 'text-slate-500');
+            } else {
+                panelPassword.classList.add('hidden');
+                panelInfo.classList.remove('hidden');
+                tabBtnInfo.classList.add('border-slate-900', 'text-slate-900');
+                tabBtnInfo.classList.remove('border-transparent', 'text-slate-500');
+                tabBtnPassword.classList.remove('border-slate-900', 'text-slate-900');
+                tabBtnPassword.classList.add('border-transparent', 'text-slate-500');
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeEditModal();
+        });
+
+        // 若表單驗證失敗，自動重新開啟彈窗並切回對應分頁
+        const hasInfoError = /*[[${error != null}]]*/ false;
+        const hasPasswordError = /*[[${passwordError != null}]]*/ false;
+        if (hasPasswordError) {
+            openEditModal('password');
+        } else if (hasInfoError) {
+            openEditModal('info');
+        }
+    </script>
 
 </body>
 </html>
