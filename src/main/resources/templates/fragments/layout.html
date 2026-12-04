@@ -1,59 +1,218 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html xmlns:th="http://www.thymeleaf.org">
 <body>
 
 <!-- 共用導航列 -->
-<nav th:fragment="navbar" class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-4">
-        <!-- 學校 Logo 與名稱 -->
-        <a th:href="@{/school/about}" class="font-bold text-lg tracking-wide flex items-center gap-2.5">
-            <span class="bg-amber-500 text-slate-900 px-2.5 py-0.5 rounded font-extrabold text-base">CIS</span>
-            <span>Christian International School</span>
-        </a>
+<nav th:fragment="navbar" class="bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-800 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="flex justify-between items-center h-16 gap-4">
 
-        <!-- 公開頁面導航連結 (U01 - U05) -->
-        <div class="flex flex-wrap items-center gap-5 text-sm font-medium text-slate-200">
-            <a th:href="@{/school/about}" class="hover:text-amber-400 transition">About Us</a>
-            <a th:href="@{/school/facilities}" class="hover:text-amber-400 transition">Facilities</a>
-            <a th:href="@{/school/programmes}" class="hover:text-amber-400 transition">Programmes</a>
-            <a th:href="@{/school/courses}" class="hover:text-amber-400 transition">Courses</a>
-            <a th:href="@{/school/admission-requirements}" class="hover:text-amber-400 transition">Admission &amp; Quotas</a>
-        </div>
+            <!-- 學校 Logo 與名稱 -->
+            <a th:href="@{/school/about}" class="group flex items-center gap-3 shrink-0 focus:outline-none">
+                <span class="bg-gradient-to-br from-amber-400 to-amber-500 text-slate-950 px-2.5 py-1 rounded-lg font-extrabold text-sm tracking-wider shadow-sm shadow-amber-500/20 group-hover:scale-105 transition-transform">
+                    CIS
+                </span>
+                <div class="flex flex-col">
+                    <span class="font-bold text-base tracking-tight leading-none text-white whitespace-nowrap group-hover:text-amber-300 transition-colors">
+                        Christian International School
+                    </span>
+                    <span class="hidden sm:block text-[11px] text-slate-400 font-medium tracking-wide mt-1 whitespace-nowrap">
+                        Hong Kong &bull; Online Admissions Portal
+                    </span>
+                </div>
+            </a>
 
-        <!-- 帳號與功能入口 (根據登入狀態切換) -->
-        <div class="flex items-center gap-3 text-sm">
-            <!-- 未登入狀態 (Visitor) -->
-            <div sec:authorize="!isAuthenticated()" class="flex items-center gap-2.5">
-                <a th:href="@{/login}" class="text-slate-200 hover:text-white px-3 py-1.5 font-medium">Sign In</a>
-                <a th:href="@{/register}" class="bg-amber-500 hover:bg-amber-400 text-slate-900 px-3.5 py-1.5 rounded-lg font-semibold transition">Register</a>
+            <!-- 桌面版公開頁面導航連結 (U01 - U05) -->
+            <div class="hidden xl:flex items-center gap-1 text-sm font-medium text-slate-300">
+                <a th:href="@{/school/about}"
+                   class="px-3 py-2 rounded-lg whitespace-nowrap hover:text-white hover:bg-slate-800/70 transition">
+                    About Us
+                </a>
+                <a th:href="@{/school/facilities}"
+                   class="px-3 py-2 rounded-lg whitespace-nowrap hover:text-white hover:bg-slate-800/70 transition">
+                    Facilities
+                </a>
+                <a th:href="@{/school/programmes}"
+                   class="px-3 py-2 rounded-lg whitespace-nowrap hover:text-white hover:bg-slate-800/70 transition">
+                    Programmes
+                </a>
+                <a th:href="@{/school/courses}"
+                   class="px-3 py-2 rounded-lg whitespace-nowrap hover:text-white hover:bg-slate-800/70 transition">
+                    Courses
+                </a>
+                <a th:href="@{/school/admission-requirements}"
+                   class="px-3 py-2 rounded-lg whitespace-nowrap hover:text-amber-300 hover:bg-slate-800/70 transition">
+                    Admission &amp; Quotas
+                </a>
             </div>
 
-            <!-- 已登入：普通會員 (MEMBER) -->
-            <div sec:authorize="hasRole('MEMBER')" class="flex items-center gap-3">
-                <a th:href="@{/application/new}" class="text-amber-400 hover:underline font-medium">Apply</a>
-                <a th:href="@{/application}" class="hover:text-amber-400">My Applications</a>
-                <a th:href="@{/profile}" class="hover:text-amber-400">Profile</a>
-                <form th:action="@{/logout}" method="post" class="inline">
-                    <button type="submit" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded text-xs font-semibold">Logout</button>
+            <!-- 右側帳號與功能入口 -->
+            <div class="flex items-center gap-2.5 text-sm shrink-0">
+
+                <!-- 1. 未登入狀態 (Visitor) -->
+                <div th:if="${!isAuthenticated}"
+                     class="hidden sm:flex items-center gap-2.5">
+                    <a th:href="@{/login}"
+                       class="text-slate-200 hover:text-white hover:bg-slate-800 px-3.5 py-2 rounded-lg font-medium whitespace-nowrap transition">
+                        Sign In
+                    </a>
+                    <a th:href="@{/register}"
+                       class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-4 py-2 rounded-lg font-bold whitespace-nowrap shadow-sm shadow-amber-500/20 transition">
+                        Register
+                    </a>
+                </div>
+
+                <!-- 2. 已登入：普通會員 (MEMBER) -->
+                <div th:if="${isMember}"
+                     class="hidden sm:flex items-center gap-2">
+                    <a th:href="@{/application/new}"
+                       class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-3.5 py-1.5 rounded-lg font-bold text-xs whitespace-nowrap shadow-sm transition">
+                        + Apply Now
+                    </a>
+                    <a th:href="@{/application}"
+                       class="text-slate-200 hover:text-white hover:bg-slate-800 px-3 py-1.5 rounded-lg font-medium text-xs whitespace-nowrap transition">
+                        My Applications
+                    </a>
+                    <a th:href="@{/profile}"
+                       class="text-slate-200 hover:text-white hover:bg-slate-800 px-3 py-1.5 rounded-lg font-medium text-xs whitespace-nowrap transition">
+                        Profile
+                    </a>
+                    <div class="h-4 w-px bg-slate-700 mx-1"></div>
+                    <form th:action="@{/logout}" method="post" class="inline">
+                        <button type="submit"
+                                class="text-slate-300 hover:text-rose-300 hover:bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+                            Logout
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 3. 已登入：管理員 (ADMIN) — 僅限管理員登入後才會顯示 -->
+                <div th:if="${isAdmin}"
+                     class="hidden sm:flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold tracking-wider uppercase whitespace-nowrap">
+                        Admin
+                    </span>
+                    <a th:href="@{/admin/admissions}"
+                       class="bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 rounded-lg font-semibold text-xs whitespace-nowrap shadow-sm transition">
+                        Admissions Workspace
+                    </a>
+                    <form th:action="@{/logout}" method="post" class="inline">
+                        <button type="submit"
+                                class="text-slate-300 hover:text-rose-300 hover:bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+                            Logout
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 手機／平板漢堡選單按鈕 -->
+                <button type="button" id="mobileMenuBtn" aria-label="Toggle navigation"
+                        class="xl:hidden inline-flex items-center justify-center p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 手機／平板展開抽屜選單 -->
+    <div id="mobileMenuPanel" class="hidden xl:hidden bg-slate-900 border-t border-slate-800 px-4 pt-3 pb-5 space-y-3">
+        <div class="grid grid-cols-1 gap-1 text-sm font-medium text-slate-200">
+            <a th:href="@{/school/about}" class="px-3 py-2 rounded-lg hover:bg-slate-800">About Us</a>
+            <a th:href="@{/school/facilities}" class="px-3 py-2 rounded-lg hover:bg-slate-800">Facilities</a>
+            <a th:href="@{/school/programmes}" class="px-3 py-2 rounded-lg hover:bg-slate-800">Programmes</a>
+            <a th:href="@{/school/courses}" class="px-3 py-2 rounded-lg hover:bg-slate-800">Courses</a>
+            <a th:href="@{/school/admission-requirements}" class="px-3 py-2 rounded-lg hover:bg-slate-800 text-amber-300">Admission &amp; Quotas</a>
+        </div>
+
+        <div class="border-t border-slate-800 pt-3">
+            <!-- 手機版：未登入 -->
+            <div th:if="${!isAuthenticated}"
+                 class="grid grid-cols-2 gap-2.5">
+                <a th:href="@{/login}" class="text-center py-2 rounded-lg border border-slate-700 text-slate-200 font-semibold text-sm">Sign In</a>
+                <a th:href="@{/register}" class="text-center py-2 rounded-lg bg-amber-400 text-slate-950 font-bold text-sm">Register</a>
+            </div>
+
+            <!-- 手機版：會員 -->
+            <div th:if="${isMember}"
+                 class="space-y-2">
+                <div class="grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+                    <a th:href="@{/application/new}" class="py-2 rounded-lg bg-amber-400 text-slate-950 font-bold">+ Apply</a>
+                    <a th:href="@{/application}" class="py-2 rounded-lg bg-slate-800 text-slate-200">Applications</a>
+                    <a th:href="@{/profile}" class="py-2 rounded-lg bg-slate-800 text-slate-200">Profile</a>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="w-full py-2 rounded-lg border border-slate-700 text-slate-300 text-xs font-semibold">Logout</button>
                 </form>
             </div>
 
-            <!-- 已登入：管理員 (ADMIN) -->
-            <div sec:authorize="hasRole('ADMIN')" class="flex items-center gap-3">
-                <a th:href="@{/admin/admissions}" class="bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded font-semibold text-xs">Admissions Workspace</a>
-                <form th:action="@{/logout}" method="post" class="inline">
-                    <button type="submit" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded text-xs font-semibold">Logout</button>
+            <!-- 手機版：管理員 -->
+            <div th:if="${isAdmin}"
+                 class="space-y-2">
+                <a th:href="@{/admin/admissions}" class="block text-center py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold">
+                    Admissions Workspace
+                </a>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="w-full py-2 rounded-lg border border-slate-700 text-slate-300 text-xs font-semibold">Logout</button>
                 </form>
             </div>
         </div>
     </div>
+
+    <script>
+        (function () {
+            var btn = document.getElementById('mobileMenuBtn');
+            var panel = document.getElementById('mobileMenuPanel');
+            if (btn && panel) {
+                btn.addEventListener('click', function () {
+                    panel.classList.toggle('hidden');
+                });
+            }
+        })();
+    </script>
 </nav>
 
 <!-- 共用頁尾 -->
-<footer th:fragment="footer" class="bg-slate-900 text-slate-400 text-xs py-6 mt-auto border-t border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
-        <p>&copy; 2026 Christian International School (CIS) Hong Kong. All rights reserved.</p>
-        <p>School Admission System (SAS) &bull; Enquiry: admissions@cis-hk.edu.hk</p>
+<footer th:fragment="footer" class="bg-slate-950 text-slate-400 text-xs mt-auto border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
+            <!-- 欄 1：學校品牌資訊 -->
+            <div class="space-y-2.5">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-amber-400 text-slate-950 px-2 py-0.5 rounded font-extrabold text-xs">CIS</span>
+                    <span class="text-white font-bold text-sm">Christian International School</span>
+                </div>
+                <p class="text-slate-400 leading-relaxed max-w-sm">
+                    Nurturing holistic excellence and global citizenship from Secondary 1 to Secondary 6 in Hong Kong.
+                </p>
+            </div>
+
+            <!-- 欄 2：快速導覽 -->
+            <div>
+                <h3 class="text-slate-200 font-semibold uppercase tracking-wider text-[11px] mb-3">Quick Links</h3>
+                <ul class="space-y-2">
+                    <li><a th:href="@{/school/programmes}" class="hover:text-amber-400 transition">Academic Programmes (S1–S6)</a></li>
+                    <li><a th:href="@{/school/admission-requirements}" class="hover:text-amber-400 transition">Admission Requirements &amp; Live Quotas</a></li>
+                    <li><a th:href="@{/school/facilities}" class="hover:text-amber-400 transition">Campus &amp; Facilities</a></li>
+                </ul>
+            </div>
+
+            <!-- 欄 3：招生處聯絡方式 -->
+            <div>
+                <h3 class="text-slate-200 font-semibold uppercase tracking-wider text-[11px] mb-3">Admissions Office</h3>
+                <ul class="space-y-2 text-slate-400">
+                    <li>Email: <a href="mailto:admissions@cis.edu.hk" class="text-amber-400 hover:underline">admissions@cis.edu.hk</a></li>
+                    <li>Office Hours: Mon – Fri, 09:00 – 17:30 (HKT)</li>
+                    <li>Campus: Kowloon, Hong Kong</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-slate-500">
+            <p>&copy; 2026 Christian International School (CIS) Hong Kong. All rights reserved.</p>
+            <p>School Admission System (SAS)</p>
+        </div>
     </div>
 </footer>
 
