@@ -155,7 +155,7 @@ public class AdmissionsController {
 
         if (app.getPublishedAt() != null) {
             redirectAttributes.addFlashAttribute("error",
-                    "Application #" + id + " is already published. Unpublish the result first to change the decision.");
+                    "Application #" + id + " is already published. Use Update & Re-Publish to change the decision.");
             return "redirect:/admin/admissions";
         }
 
@@ -190,6 +190,52 @@ public class AdmissionsController {
 
         redirectAttributes.addFlashAttribute("success",
                 "Decision for Application #" + id + " saved as " + normalizedDecision + ".");
+        return "redirect:/admin/admissions";
+    }
+
+    @PostMapping("/{id}/save-and-publish")
+    @Transactional
+    public String saveAndPublish(@PathVariable Long id,
+                                 @RequestParam(required = false) String decision,
+                                 RedirectAttributes redirectAttributes) {
+        String normalizedDecision;
+        if ("Success".equalsIgnoreCase(decision)) {
+            normalizedDecision = "SUCCESS";
+        } else if ("Wait".equalsIgnoreCase(decision)) {
+            normalizedDecision = "WAIT";
+        } else if ("Fail".equalsIgnoreCase(decision)) {
+            normalizedDecision = "FAIL";
+        } else {
+            redirectAttributes.addFlashAttribute("error", "Please select a valid decision before publishing.");
+            return "redirect:/admin/admissions";
+        }
+
+        AdmissionApplication app = applicationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
+
+        boolean alreadyOccupyingSeat = "SUCCESS".equalsIgnoreCase(app.getDecision())
+                && (app.getOfferResponse() == null || !"DECLINED".equalsIgnoreCase(app.getOfferResponse()));
+
+        if ("SUCCESS".equals(normalizedDecision) && !alreadyOccupyingSeat) {
+            ProgrammeLevel pl = app.getProgrammeLevel();
+            long occupied = applicationRepository.countOccupiedSeats(pl.getId());
+            if (occupied >= pl.getSeatLimit()) {
+                redirectAttributes.addFlashAttribute("error",
+                        "Seat limit exceeded for " + pl.getProgramme().getName() + " S" + pl.getLevel()
+                                + " (" + occupied + "/" + pl.getSeatLimit() + ") (BR07).");
+                return "redirect:/admin/admissions";
+            }
+        }
+
+        app.setDecision(normalizedDecision);
+        if (app.getPublishedAt() == null) {
+            app.setPublishedAt(LocalDateTime.now(HKT));
+        }
+        applicationRepository.save(app);
+        emailNotificationService.sendAdmissionResultPublishedEmail(app);
+
+        redirectAttributes.addFlashAttribute("success",
+                "Application #" + id + " result (" + normalizedDecision + ") saved, published and notification sent.");
         return "redirect:/admin/admissions";
     }
 
