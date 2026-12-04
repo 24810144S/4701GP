@@ -26,7 +26,7 @@ public class SecurityConfig {
             .formLogin(login -> login
                 .loginPage("/login")
                 .usernameParameter("email")
-                .defaultSuccessUrl("/signed-in"));
+                .defaultSuccessUrl("/signed-in", true));
         return http.build();
     }
 
