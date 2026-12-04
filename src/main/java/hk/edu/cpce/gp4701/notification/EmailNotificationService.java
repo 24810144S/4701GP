@@ -118,7 +118,8 @@ public class EmailNotificationService {
         log.info("=== [EMAIL NOTIFICATION] To: {} | Subject: {} ===\n{}", to, subject, body);
 
         if (mailSender == null || mailUsername == null || mailUsername.isBlank()) {
-            log.warn("SMTP credentials not configured; email logged to console only.");
+            log.warn("SMTP credentials not configured (mailSender={}, mailUsername=[{}]); email logged to console only.",
+                    mailSender != null, mailUsername);
             return;
         }
 
