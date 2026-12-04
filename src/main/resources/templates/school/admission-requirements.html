@@ -85,7 +85,7 @@
                     <!-- Apply 入口按鈕 -->
                     <td class="py-4 px-5 text-right">
                         <a th:if="${entry.key.applicationDeadline.isAfter(nowHkt)}"
-                        th:href="@{/applications/new(programmeId=${entry.key.id})}"
+                        th:href="@{/application/new(programmeId=${entry.key.id})}"
                         class="inline-block bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs px-4 py-2 rounded-lg shadow-sm transition">
                         Apply Now
                         </a>

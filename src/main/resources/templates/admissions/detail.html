@@ -8,10 +8,10 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- 共用導航列 -->
+    <!-- Shared navbar -->
     <div th:replace="~{fragments/layout :: navbar}"></div>
 
-    <!-- 頁面標題橫幅 -->
+    <!-- Page header banner -->
     <header class="bg-slate-900 text-white py-10 px-4 border-b border-slate-800">
         <div class="max-w-4xl mx-auto flex flex-wrap justify-between items-center gap-4">
             <div>
@@ -26,10 +26,10 @@
         </div>
     </header>
 
-    <!-- 主內容區 -->
+    <!-- Main content -->
     <main class="max-w-4xl mx-auto w-full px-4 py-10 flex-grow space-y-6">
 
-        <!-- 區塊 1: 申請人與申請資料 -->
+        <!-- Section 1: Applicant & application data -->
         <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-6 py-4 bg-slate-100/70 border-b border-slate-200">
                 <h2 class="text-base font-bold text-slate-900">1. Applicant &amp; Application Summary</h2>
@@ -68,7 +68,7 @@
             </div>
         </section>
 
-        <!-- 區塊 2: 審核決定與發佈狀態 -->
+        <!-- Section 2: Review decision & publication status -->
         <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-6 py-4 bg-slate-100/70 border-b border-slate-200">
                 <h2 class="text-base font-bold text-slate-900">2. Review Decision &amp; Publication Status</h2>
@@ -104,6 +104,9 @@
                         <p class="text-xs text-slate-400 font-mono mt-2">
                             Published at: <span th:text="${#temporals.format(app.publishedAt, 'yyyy-MM-dd HH:mm')}">2026-11-28 10:00</span> HKT
                         </p>
+                        <p class="text-xs text-amber-600 mt-2">
+                            Result is locked — unpublish it from the admissions list before changing the decision.
+                        </p>
                     </div>
                     <div th:if="${app.publishedAt == null}">
                         <span class="inline-block bg-amber-50 text-amber-700 text-xs font-bold px-3 py-1 rounded-full">
@@ -126,15 +129,18 @@
                 </div>
 
                 <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-2">Seat Occupancy</span>
-                    <p class="text-sm text-slate-700">
-                        Counts toward the seat limit while decision is Success and the offer is not Declined (BR07 / BR09).
+                    <span class="text-xs font-semibold uppercase text-slate-400 block mb-2">Seat Occupancy Rate</span>
+                    <p th:if="${seatOccupancyRate != null}" class="text-sm font-bold text-slate-900">
+                        <span th:text="${#numbers.formatDecimal(seatOccupancyRate, 1, 1)} + '%'">0.0%</span>
+                        <span class="font-normal text-slate-600"
+                              th:text="'(' + ${occupiedSeats} + ' / ' + ${seatLimit} + ' seats)'">(0 / 0 seats)</span>
                     </p>
+                    <p th:if="${seatOccupancyRate == null}" class="text-sm font-semibold text-slate-500">Not available (seat limit is zero).</p>
                 </div>
             </div>
         </section>
 
-        <!-- 返回列表 -->
+        <!-- Back to list -->
         <div>
             <a th:href="@{/admin/admissions}"
                class="inline-block bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm px-5 py-2.5 rounded-lg transition">
@@ -144,7 +150,7 @@
 
     </main>
 
-    <!-- 共用頁尾 -->
+    <!-- Shared footer -->
     <div th:replace="~{fragments/layout :: footer}"></div>
 
 </body>
