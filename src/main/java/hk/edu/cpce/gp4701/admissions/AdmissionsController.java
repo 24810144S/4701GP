@@ -223,7 +223,7 @@ public class AdmissionsController {
 
             programmeLevelRepository.deleteById(targetLevel.getId());
             programmeLevelRepository.flush(); // Forces database sync inside the safe block
-            
+
             redirectAttributes.addFlashAttribute("success", "Programme Level S" + level + " deleted successfully.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Error deleting level: " + e.getMessage());
@@ -347,6 +347,8 @@ public class AdmissionsController {
         boolean isRepublish = (app.getPublishedAt() != null);
         app.setDecision(normalizedDecision);
         app.setPublishedAt(LocalDateTime.now(HKT));
+        app.setOfferResponse(null);
+        app.setRespondedAt(null);
         applicationRepository.save(app);
 
         String mailWarning = "";
@@ -397,7 +399,7 @@ public class AdmissionsController {
         app.setDecision("SUCCESS");
         app.setPublishedAt(LocalDateTime.now(HKT));
         applicationRepository.save(app);
-        
+
         try {
             emailNotificationService.sendAdmissionResultPublishedEmail(app);
         } catch (Exception mailError) {
@@ -453,13 +455,14 @@ public class AdmissionsController {
             return "redirect:/admin/admissions";
         }
 
+        boolean hadResponse = app.getOfferResponse() != null;
         app.setPublishedAt(null);
+        app.setOfferResponse(null);
+        app.setRespondedAt(null);
         applicationRepository.save(app);
 
         String message = "Application #" + id + " unpublished; the applicant can no longer see the result."
-                + (app.getOfferResponse() != null
-                        ? " Note: the applicant already responded (" + app.getOfferResponse() + "), which is kept."
-                        : "");
+                + (hadResponse ? " Previous offer response has been reset." : "");
         redirectAttributes.addFlashAttribute("success", message);
         return "redirect:/admin/admissions";
     }
