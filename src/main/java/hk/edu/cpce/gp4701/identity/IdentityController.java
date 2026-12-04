@@ -234,6 +234,10 @@ public class IdentityController {
             redirectAttributes.addFlashAttribute("passwordError", "New password and confirmation do not match.");
             return "redirect:/profile";
         }
+        if (newPassword.equals(currentPassword)) {
+            redirectAttributes.addFlashAttribute("passwordError", "New password must be different from your current password.");
+            return "redirect:/profile";
+        }
 
         account.setPasswordHash(passwordEncoder.encode(newPassword));
         accountRepository.save(account);
