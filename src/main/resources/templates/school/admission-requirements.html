@@ -11,160 +11,262 @@
     <!-- 共用導航列 -->
     <div th:replace="~{fragments/layout :: navbar}"></div>
 
-    <!-- 頁面標題橫幅 -->
-    <header class="bg-slate-900 text-white py-12 px-4 border-b border-slate-800">
-        <div class="max-w-6xl mx-auto">
-            <span class="text-amber-400 font-bold text-xs uppercase tracking-wider">Admissions &amp; Quotas (BR01)</span>
-            <h1 class="text-3xl font-extrabold mt-1">Admission Requirements &amp; Seat Limits (S1–S6)</h1>
-            <p class="text-slate-300 max-w-2xl mt-2 text-sm leading-relaxed">
-                Review entry criteria, programme application deadlines (Hong Kong Time), and remaining seats per secondary level before submitting your online application. Remaining seats update when an offer is accepted or declined.
-            </p>
+    <!-- 頁面深色標題橫幅 -->
+    <header class="bg-slate-900 text-white border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+                <div class="max-w-2xl">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-xs uppercase tracking-wider">
+                        Admissions &amp; Live Quotas (BR01)
+                    </span>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-3">
+                        Admission Requirements &amp; Seat Limits (S1–S6)
+                    </h1>
+                    <p class="text-slate-300 mt-3 text-sm sm:text-base leading-relaxed">
+                        Review entry criteria, Hong Kong Time (HKT) application deadlines, and real-time seat availability across all secondary levels before applying.
+                    </p>
+                </div>
+
+                <!-- 關鍵數據摘要卡片 -->
+                <div class="grid grid-cols-3 gap-3 shrink-0">
+                    <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3 text-center">
+                        <div class="text-lg sm:text-xl font-extrabold text-amber-400">S1 – S6</div>
+                        <div class="text-[11px] text-slate-400 font-medium mt-0.5">Entry Levels</div>
+                    </div>
+                    <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3 text-center">
+                        <div class="text-lg sm:text-xl font-extrabold text-white">~1,000</div>
+                        <div class="text-[11px] text-slate-400 font-medium mt-0.5">School Capacity</div>
+                    </div>
+                    <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3 text-center">
+                        <div class="text-lg sm:text-xl font-extrabold text-emerald-400">HKT</div>
+                        <div class="text-[11px] text-slate-400 font-medium mt-0.5">UTC+8 Official Time</div>
+                    </div>
+                </div>
+            </div>
         </div>
     </header>
 
     <!-- 主內容區 -->
-    <main class="max-w-6xl mx-auto px-4 py-10 flex-grow space-y-12">
+    <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-10 flex-grow space-y-10">
 
         <!-- 區塊 1: S1–S6 名額上限與截止日期總表 (從資料庫動態讀取) -->
-        <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-6 py-5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3">
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-4">
                 <div>
-                    <h2 class="text-xl font-bold text-slate-900">1. Programme Deadlines &amp; Available Seats (S1 – S6)</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">All deadlines follow Hong Kong Time (HKT / UTC+8). Seat figures show remaining / maximum.</p>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">1. Programme Deadlines &amp; Live Seat Availability</h2>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">
+                        Figures display <strong>Remaining / Maximum</strong> seats per grade. Seats update automatically when offers are accepted or declined.
+                    </p>
                 </div>
-                <span class="text-xs bg-slate-100 text-slate-700 font-semibold px-3 py-1 rounded-full border border-slate-200">
-                    Total School Capacity: ~1,000 Students
-                </span>
+
+                <!-- 圖例說明 -->
+                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded bg-emerald-100 border border-emerald-300"></span> Available
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded bg-amber-100 border border-amber-300"></span> Limited (&le;5)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded bg-rose-100 border border-rose-300"></span> Full (0)
+                    </span>
+                </div>
             </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left border-collapse">
-                    <thead class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200">
+                    <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
                         <tr>
                             <th class="py-3.5 px-5 font-bold">Programme</th>
-                            <th class="py-3.5 px-4 font-bold">Application Deadline (HKT)</th>
-                            <th class="py-3.5 px-3 text-center font-bold">S1</th>
-                            <th class="py-3.5 px-3 text-center font-bold">S2</th>
-                            <th class="py-3.5 px-3 text-center font-bold">S3</th>
-                            <th class="py-3.5 px-3 text-center font-bold">S4</th>
-                            <th class="py-3.5 px-3 text-center font-bold">S5</th>
-                            <th class="py-3.5 px-3 text-center font-bold">S6</th>
+                            <th class="py-3.5 px-4 font-bold">Deadline (HKT)</th>
+                            <th class="py-3.5 px-2.5 text-center font-bold">S1</th>
+                            <th class="py-3.5 px-2.5 text-center font-bold">S2</th>
+                            <th class="py-3.5 px-2.5 text-center font-bold">S3</th>
+                            <th class="py-3.5 px-2.5 text-center font-bold">S4</th>
+                            <th class="py-3.5 px-2.5 text-center font-bold">S5</th>
+                            <th class="py-3.5 px-2.5 text-center font-bold">S6</th>
                             <th class="py-3.5 px-5 text-right font-bold">Action</th>
                         </tr>
                     </thead>
-            <tbody class="divide-y divide-slate-200">
-                            <!-- 動態遍歷 programmeMap (entry.key 是 Programme，entry.value 是該課程的 S1-S6 列表) -->
-                            <tr th:each="entry : ${programmeMap}" class="hover:bg-slate-50/80 transition">
+                    <tbody class="divide-y divide-slate-200">
+                        <!-- 動態遍歷 programmeMap -->
+                        <tr th:each="entry : ${programmeMap}"
+                            th:with="isOpen=${entry.key.applicationDeadline == null or entry.key.applicationDeadline.isAfter(nowHkt)}"
+                            class="hover:bg-slate-50/80 transition">
+
                             <!-- 課程名稱 -->
-                            <td class="py-4 px-5 font-bold text-slate-900">
-                                <span th:text="${entry.key.name}">HKDSE Programme</span>
+                            <td class="py-4 px-5">
+                                <div class="font-bold text-slate-900 whitespace-nowrap" th:text="${entry.key.name}">HKDSE Programme</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">Full-time Secondary Track</div>
                             </td>
 
-                    <!-- 截止日期與狀態標籤 -->
-                    <td class="py-4 px-4">
-                        <div class="font-mono text-xs font-semibold text-slate-800"
-                            th:text="${#temporals.format(entry.key.applicationDeadline, 'yyyy-MM-dd HH:mm')}">
-                            2026-12-15 23:59
-                    </div>
-                    <span th:if="${entry.key.applicationDeadline.isAfter(nowHkt)}"
-                         class="inline-block mt-1 text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">
-                            Open
-                    </span>
-                        <span th:unless="${entry.key.applicationDeadline.isAfter(nowHkt)}"
-                            class="inline-block mt-1 text-[11px] font-semibold bg-red-100 text-red-700 px-2 py-0.5 rounded">
-                            Deadline Passed
-                        </span>
-                    </td>
+                            <!-- 截止日期與狀態標籤 -->
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                <div class="font-mono text-xs font-semibold text-slate-800"
+                                     th:text="${entry.key.applicationDeadline != null ? #temporals.format(entry.key.applicationDeadline, 'yyyy-MM-dd HH:mm') : 'Rolling Admission'}">
+                                    2026-12-15 23:59
+                                </div>
+                                <span th:if="${isOpen}"
+                                      class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Open
+                                </span>
+                                <span th:unless="${isOpen}"
+                                      class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Closed
+                                </span>
+                            </td>
 
-                    <!-- S1 to S6 remaining seats / maximum limit -->
-                    <td th:each="lvl : ${entry.value}" class="py-4 px-3 text-center font-mono text-slate-700">
-                        <span class="inline-block px-2.5 py-1 rounded font-semibold"
-                              th:with="left=${remainingByLevelId[lvl.id]}"
-                              th:classappend="${left > 0} ? 'bg-slate-100 text-slate-700' : 'bg-rose-50 text-rose-700'"
-                              th:text="${left} + ' / ' + ${lvl.seatLimit}">40 / 40</span>
-                    </td>
+                            <!-- S1 to S6 remaining seats / maximum limit -->
+                            <td th:each="lvl : ${entry.value}" class="py-4 px-2.5 text-center font-mono text-xs whitespace-nowrap">
+                                <span class="inline-block px-2.5 py-1 rounded-md font-bold border"
+                                      th:with="left=${remainingByLevelId[lvl.id]}"
+                                      th:classappend="${left <= 0} ? 'bg-rose-50 text-rose-700 border-rose-200' : (${left <= 5} ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50/70 text-emerald-800 border-emerald-200')"
+                                      th:text="${left} + ' / ' + ${lvl.seatLimit}">
+                                    30 / 30
+                                </span>
+                            </td>
 
-                    <!-- Apply 入口按鈕 -->
-                    <td class="py-4 px-5 text-right">
-                        <a th:if="${entry.key.applicationDeadline.isAfter(nowHkt)}"
-                        th:href="@{/application/new(programmeId=${entry.key.id})}"
-                        class="inline-block bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs px-4 py-2 rounded-lg shadow-sm transition">
-                        Apply Now
-                        </a>
-                        <button th:unless="${entry.key.applicationDeadline.isAfter(nowHkt)}"
-                        disabled
-                        class="inline-block bg-slate-200 text-slate-400 font-semibold text-xs px-4 py-2 rounded-lg cursor-not-allowed">
-                        Closed
-                        </button>
-                    </td>
-        </tr>
+                            <!-- Apply 入口按鈕 -->
+                            <td class="py-4 px-5 text-right whitespace-nowrap">
+                                <a th:if="${isOpen}"
+                                   th:href="@{/application/new(programmeId=${entry.key.id})}"
+                                   class="inline-flex items-center gap-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs px-4 py-2 rounded-lg shadow-sm transition">
+                                    <span>Apply Now</span>
+                                    <span>&rarr;</span>
+                                </a>
+                                <button th:unless="${isOpen}"
+                                        disabled
+                                        class="inline-block bg-slate-100 text-slate-400 border border-slate-200 font-semibold text-xs px-4 py-2 rounded-lg cursor-not-allowed">
+                                    Closed
+                                </button>
+                            </td>
+                        </tr>
 
-    <!-- 若資料庫尚未初始化資料時的預設提示 -->
-    <tr th:if="${#maps.isEmpty(programmeMap)}">
-        <td colspan="9" class="py-8 text-center text-slate-400 text-sm">
-            No programme quota records found in database. Please run <code>data.sql</code>.
-        </td>
-    </tr>
-            </tbody>
+                        <!-- 若資料庫尚未初始化資料時的預設提示 -->
+                        <tr th:if="${#maps.isEmpty(programmeMap)}">
+                            <td colspan="9" class="py-10 text-center text-slate-400 text-sm">
+                                No programme quota records found in database. Please run <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">data.sql</code>.
+                            </td>
+                        </tr>
+                    </tbody>
                 </table>
             </div>
         </section>
 
         <!-- 區塊 2: 各課程入學要求 (Entry Requirements) -->
-        <section class="grid md:grid-cols-2 gap-8">
-            <!-- HKDSE 入學要求 -->
-            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
-                <div class="border-b border-slate-100 pb-3">
-                    <span class="text-xs font-bold text-blue-700 uppercase">Entry Criteria</span>
-                    <h3 class="text-xl font-bold text-slate-900 mt-0.5">HKDSE Programme Requirements</h3>
-                </div>
-                <ul class="space-y-3 text-sm text-slate-600">
-                    <li class="flex items-start gap-2.5">
-                        <span class="text-blue-600 font-bold mt-0.5">&bull;</span>
-                        <span><strong>Academic Standing:</strong> Satisfactory academic performance in the previous two school years, with at least Grade B / Level 4 equivalent in English, Chinese, and Mathematics.</span>
-                    </li>
-                    <li class="flex items-start gap-2.5">
-                        <span class="text-blue-600 font-bold mt-0.5">&bull;</span>
-                        <span><strong>Entrance Assessment:</strong> Written placement tests in English Language and Mathematics (applicable to S1–S5 transfers).</span>
-                    </li>
-                    <li class="flex items-start gap-2.5">
-                        <span class="text-blue-600 font-bold mt-0.5">&bull;</span>
-                        <span><strong>Admission Interview:</strong> Individual bilingual interview assessing communication skills, conduct, and alignment with CIS school values.</span>
-                    </li>
-                </ul>
+        <section class="space-y-4">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">2. Academic &amp; Assessment Entry Criteria</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Applicants are evaluated holistically based on academic transcripts, placement assessments, and interviews.</p>
             </div>
 
-            <!-- IB Programme 入學要求 -->
-            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
-                <div class="border-b border-slate-100 pb-3">
-                    <span class="text-xs font-bold text-amber-600 uppercase">Entry Criteria</span>
-                    <h3 class="text-xl font-bold text-slate-900 mt-0.5">IB Programme Requirements</h3>
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- HKDSE 入學要求 -->
+                <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-blue-600 p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+                            <div>
+                                <span class="text-[11px] font-bold text-blue-700 uppercase tracking-wider">Local &amp; International Track</span>
+                                <h3 class="text-xl font-bold text-slate-900 mt-0.5">HKDSE Programme Requirements</h3>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs">S1 – S6</span>
+                        </div>
+
+                        <ul class="space-y-3.5 text-sm text-slate-600">
+                            <li class="flex items-start gap-3">
+                                <span class="w-5 h-5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">&#10003;</span>
+                                <span><strong class="text-slate-800">Academic Standing:</strong> Satisfactory academic performance in the previous two school years, with at least Grade B / Level 4 equivalent in English, Chinese, and Mathematics.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-5 h-5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">&#10003;</span>
+                                <span><strong class="text-slate-800">Entrance Assessment:</strong> Written placement tests in English Language and Mathematics (applicable to S1–S5 transfers).</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-5 h-5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">&#10003;</span>
+                                <span><strong class="text-slate-800">Admission Interview:</strong> Individual bilingual interview assessing communication skills, conduct, and alignment with CIS school values.</span>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
-                <ul class="space-y-3 text-sm text-slate-600">
-                    <li class="flex items-start gap-2.5">
-                        <span class="text-amber-600 font-bold mt-0.5">&bull;</span>
-                        <span><strong>Academic Standing:</strong> Strong academic transcripts demonstrating analytical and inquiry skills across languages, sciences, and mathematics.</span>
-                    </li>
-                    <li class="flex items-start gap-2.5">
-                        <span class="text-amber-600 font-bold mt-0.5">&bull;</span>
-                        <span><strong>English Proficiency:</strong> High proficiency in academic English writing and comprehension (CEFR B2 / IELTS 6.0 equivalent for senior entry).</span>
-                    </li>
-                    <li class="flex items-start gap-2.5">
-                        <span class="text-amber-600 font-bold mt-0.5">&bull;</span>
-                        <span><strong>Admission Interview:</strong> English panel interview and critical-thinking portfolio review for S4–S6 Diploma applicants.</span>
-                    </li>
-                </ul>
+
+                <!-- IB Programme 入學要求 -->
+                <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-amber-500 p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+                            <div>
+                                <span class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">Global Baccalaureate Track</span>
+                                <h3 class="text-xl font-bold text-slate-900 mt-0.5">IB Programme Requirements</h3>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-bold text-xs">MYP / DP</span>
+                        </div>
+
+                        <ul class="space-y-3.5 text-sm text-slate-600">
+                            <li class="flex items-start gap-3">
+                                <span class="w-5 h-5 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">&#10003;</span>
+                                <span><strong class="text-slate-800">Academic Standing:</strong> Strong academic transcripts demonstrating analytical and inquiry skills across languages, sciences, and mathematics.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-5 h-5 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">&#10003;</span>
+                                <span><strong class="text-slate-800">English Proficiency:</strong> High proficiency in academic English writing and comprehension (CEFR B2 / IELTS 6.0 equivalent for senior entry).</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-5 h-5 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">&#10003;</span>
+                                <span><strong class="text-slate-800">Admission Interview:</strong> English panel interview and critical-thinking portfolio review for S4–S6 Diploma applicants.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- 申請流程小提醒 -->
-        <section class="bg-blue-50 border border-blue-200 rounded-xl p-5 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div class="text-sm text-blue-900">
-                <strong>First-time applicant?</strong> You must register a CIS Membership account and verify your email with a 6-digit OTP code before submitting an online application.
+        <!-- 區塊 3: 四步申請流程與快速註冊引導 -->
+        <section class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-800">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-700/80">
+                <div>
+                    <span class="text-amber-400 font-bold text-xs uppercase tracking-wider">How to Apply</span>
+                    <h3 class="text-xl font-bold mt-1">Ready to Submit Your Application?</h3>
+                    <p class="text-slate-300 text-sm mt-1">
+                        First-time applicants must register a CIS Membership account and verify their email with a 6-digit OTP code before applying.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <a th:href="@{/register}"
+                       class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold px-5 py-3 rounded-xl shadow-sm transition whitespace-nowrap">
+                        Register CIS Membership &rarr;
+                    </a>
+                    <a th:href="@{/application/new}"
+                       class="bg-slate-700/80 hover:bg-slate-700 text-white border border-slate-600 text-xs font-semibold px-4 py-3 rounded-xl transition whitespace-nowrap">
+                        Already Verified? Apply Now
+                    </a>
+                </div>
             </div>
-            <a th:href="@{/register}" class="shrink-0 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition">
-                Register CIS Membership &rarr;
-            </a>
+
+            <!-- 四步驟導覽 -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6 text-xs">
+                <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
+                    <span class="inline-block px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold mb-2">Step 1</span>
+                    <div class="font-bold text-white text-sm">Create Account</div>
+                    <p class="text-slate-400 mt-1">Register with your HKID, contact details, and valid email address.</p>
+                </div>
+                <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
+                    <span class="inline-block px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold mb-2">Step 2</span>
+                    <div class="font-bold text-white text-sm">Verify 6-Digit OTP</div>
+                    <p class="text-slate-400 mt-1">Activate your membership using the verification code sent to your inbox.</p>
+                </div>
+                <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
+                    <span class="inline-block px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold mb-2">Step 3</span>
+                    <div class="font-bold text-white text-sm">Submit Application</div>
+                    <p class="text-slate-400 mt-1">Select your programme and level (S1–S6) before the HKT deadline.</p>
+                </div>
+                <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
+                    <span class="inline-block px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold mb-2">Step 4</span>
+                    <div class="font-bold text-white text-sm">Track &amp; Respond</div>
+                    <p class="text-slate-400 mt-1">Receive email notifications and accept or decline offers online.</p>
+                </div>
+            </div>
         </section>
 
     </main>
