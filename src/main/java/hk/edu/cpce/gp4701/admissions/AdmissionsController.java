@@ -193,11 +193,20 @@ public class AdmissionsController {
         return "redirect:/admin/admissions";
     }
 
+    // 合併功能：一鍵儲存審核決定、正式公布並發送通知信 (BR06 / BR07 / BR09 / BR10)
     @PostMapping("/{id}/save-and-publish")
     @Transactional
     public String saveAndPublish(@PathVariable Long id,
                                  @RequestParam(required = false) String decision,
                                  RedirectAttributes redirectAttributes) {
+        if (decision == null || decision.isBlank()) {
+            redirectAttributes.addFlashAttribute("error", "Please select a decision before saving.");
+            return "redirect:/admin/admissions";
+        }
+
+        AdmissionApplication app = applicationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
+
         String normalizedDecision;
         if ("Success".equalsIgnoreCase(decision)) {
             normalizedDecision = "SUCCESS";
@@ -206,12 +215,9 @@ public class AdmissionsController {
         } else if ("Fail".equalsIgnoreCase(decision)) {
             normalizedDecision = "FAIL";
         } else {
-            redirectAttributes.addFlashAttribute("error", "Please select a valid decision before publishing.");
+            redirectAttributes.addFlashAttribute("error", "Invalid decision value.");
             return "redirect:/admin/admissions";
         }
-
-        AdmissionApplication app = applicationRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
 
         boolean alreadyOccupyingSeat = "SUCCESS".equalsIgnoreCase(app.getDecision())
                 && (app.getOfferResponse() == null || !"DECLINED".equalsIgnoreCase(app.getOfferResponse()));
@@ -227,15 +233,16 @@ public class AdmissionsController {
             }
         }
 
+        boolean isRepublish = (app.getPublishedAt() != null);
         app.setDecision(normalizedDecision);
-        if (app.getPublishedAt() == null) {
-            app.setPublishedAt(LocalDateTime.now(HKT));
-        }
+        app.setPublishedAt(LocalDateTime.now(HKT));
         applicationRepository.save(app);
+
         emailNotificationService.sendAdmissionResultPublishedEmail(app);
 
+        String actionLabel = isRepublish ? "updated & re-published" : "saved & published";
         redirectAttributes.addFlashAttribute("success",
-                "Application #" + id + " result (" + normalizedDecision + ") saved, published and notification sent.");
+                "Application #" + id + " (" + normalizedDecision + ") " + actionLabel + " and notification email sent.");
         return "redirect:/admin/admissions";
     }
 
