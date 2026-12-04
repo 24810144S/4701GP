@@ -193,6 +193,59 @@ public class AdmissionsController {
         return "redirect:/admin/admissions";
     }
 
+    // 合併功能：一鍵儲存審核決定、正式公布並發送通知信 (BR06 / BR07 / BR09 / BR10)
+    @PostMapping("/{id}/save-and-publish")
+    @Transactional
+    public String saveAndPublish(@PathVariable Long id,
+                                 @RequestParam(required = false) String decision,
+                                 RedirectAttributes redirectAttributes) {
+        if (decision == null || decision.isBlank()) {
+            redirectAttributes.addFlashAttribute("error", "Please select a decision before saving.");
+            return "redirect:/admin/admissions";
+        }
+
+        AdmissionApplication app = applicationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
+
+        String normalizedDecision;
+        if ("Success".equalsIgnoreCase(decision)) {
+            normalizedDecision = "SUCCESS";
+        } else if ("Wait".equalsIgnoreCase(decision)) {
+            normalizedDecision = "WAIT";
+        } else if ("Fail".equalsIgnoreCase(decision)) {
+            normalizedDecision = "FAIL";
+        } else {
+            redirectAttributes.addFlashAttribute("error", "Invalid decision value.");
+            return "redirect:/admin/admissions";
+        }
+
+        boolean alreadyOccupyingSeat = "SUCCESS".equalsIgnoreCase(app.getDecision())
+                && (app.getOfferResponse() == null || !"DECLINED".equalsIgnoreCase(app.getOfferResponse()));
+
+        if ("SUCCESS".equals(normalizedDecision) && !alreadyOccupyingSeat) {
+            ProgrammeLevel pl = app.getProgrammeLevel();
+            long occupied = applicationRepository.countOccupiedSeats(pl.getId());
+            if (occupied >= pl.getSeatLimit()) {
+                redirectAttributes.addFlashAttribute("error",
+                        "Seat limit exceeded for " + pl.getProgramme().getName() + " S" + pl.getLevel()
+                                + " (" + occupied + "/" + pl.getSeatLimit() + ") (BR07).");
+                return "redirect:/admin/admissions";
+            }
+        }
+
+        boolean isRepublish = (app.getPublishedAt() != null);
+        app.setDecision(normalizedDecision);
+        app.setPublishedAt(LocalDateTime.now(HKT));
+        applicationRepository.save(app);
+
+        emailNotificationService.sendAdmissionResultPublishedEmail(app);
+
+        String actionLabel = isRepublish ? "updated & re-published" : "saved & published";
+        redirectAttributes.addFlashAttribute("success",
+                "Application #" + id + " (" + normalizedDecision + ") " + actionLabel + " and notification email sent.");
+        return "redirect:/admin/admissions";
+    }
+
     // BR09: Promote a waitlisted applicant to Success when a seat is available.
     @PostMapping("/{id}/promote")
     @Transactional
