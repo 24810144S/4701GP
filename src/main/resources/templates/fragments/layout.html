@@ -171,6 +171,30 @@
             }
         })();
     </script>
+
+    <!-- 管理員登入時，自動停用全站所有指向 /application 的 Apply Now 按鈕，避免誤觸 403 -->
+    <script th:if="${isAdmin}">
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('a[href]').forEach(function (link) {
+                try {
+                    var url = new URL(link.href, window.location.origin);
+                    if (url.pathname === '/application' || url.pathname.startsWith('/application/')) {
+                        link.removeAttribute('href');
+                        link.setAttribute('aria-disabled', 'true');
+                        link.setAttribute('tabindex', '-1');
+                        link.title = 'Admin accounts cannot submit applications';
+                        link.classList.add('opacity-50', 'cursor-not-allowed');
+                        link.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                        });
+                    }
+                } catch (err) {
+                    // 忽略非標準連結
+                }
+            });
+        });
+    </script>
 </nav>
 
 <!-- 共用頁尾 -->
