@@ -105,7 +105,7 @@
                             Published at: <span th:text="${#temporals.format(app.publishedAt, 'yyyy-MM-dd HH:mm')}">2026-11-28 10:00</span> HKT
                         </p>
                         <p class="text-xs text-amber-600 mt-2">
-                            Result is locked — unpublish it from the admissions list before changing the decision.
+                            To change this decision, use Update &amp; Re-Publish from the admissions list.
                         </p>
                     </div>
                     <div th:if="${app.publishedAt == null}">
