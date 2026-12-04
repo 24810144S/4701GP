@@ -411,37 +411,6 @@ public class AdmissionsController {
         return "redirect:/admin/admissions";
     }
 
-    @PostMapping("/{id}/publish")
-    @Transactional
-    public String publishOne(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        AdmissionApplication app = applicationRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
-
-        if (app.getDecision() == null || app.getDecision().isBlank()) {
-            redirectAttributes.addFlashAttribute("error",
-                    "Please save a decision for Application #" + id + " before publishing.");
-            return "redirect:/admin/admissions";
-        }
-
-        boolean isRepublish = (app.getPublishedAt() != null);
-        if (!isRepublish) {
-            app.setPublishedAt(LocalDateTime.now(HKT));
-            applicationRepository.save(app);
-        }
-
-        try {
-            emailNotificationService.sendAdmissionResultPublishedEmail(app);
-        } catch (Exception mailError) {
-            System.err.println("Warning: Email send failed: " + mailError.getMessage());
-        }
-
-        String message = isRepublish
-                ? "Application #" + id + " updated (original publish time kept)."
-                : "Application #" + id + " result (" + app.getDecision() + ") published successfully.";
-        redirectAttributes.addFlashAttribute("success", message);
-        return "redirect:/admin/admissions";
-    }
-
     // Withdraw a published result so the decision can be edited and re-published.
     @PostMapping("/{id}/unpublish")
     @Transactional
