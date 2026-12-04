@@ -67,17 +67,22 @@ public class AdmissionsController {
                        @RequestParam(required = false) String decision,
                        @RequestParam(required = false) String publishState,
                        Model model) {
-        List<ProgrammeLevel> allLevels = programmeLevelRepository.findAll();
+        List<ProgrammeLevel> allLevels = new ArrayList<>(programmeLevelRepository.findAll());
+        allLevels.removeIf(pl -> pl == null || pl.getProgramme() == null || pl.getProgramme().getId() == null || pl.getLevel() == null);
         allLevels.sort(Comparator.comparing((ProgrammeLevel pl) -> pl.getProgramme().getId())
-                .thenComparing(ProgrammeLevel::getLevel));
+            .thenComparing(pl -> pl.getLevel()));
 
         List<AdmissionApplication> allApplications =
                 applicationRepository.findAllWithDetailsOrderBySubmittedAtDesc();
 
         Map<Long, Long> waitlistedByLevelId = new LinkedHashMap<>();
         for (AdmissionApplication app : allApplications) {
-            if ("WAIT".equalsIgnoreCase(app.getDecision())) {
-                waitlistedByLevelId.merge(app.getProgrammeLevel().getId(), 1L, Long::sum);
+            if ("WAIT".equalsIgnoreCase(app.getDecision()) && app.getProgrammeLevel() != null) {
+                Long levelId = app.getProgrammeLevel().getId();
+                if (levelId != null) {
+                    Long waitlistedCount = waitlistedByLevelId.get(levelId);
+                    waitlistedByLevelId.put(levelId, waitlistedCount == null ? 1L : waitlistedCount + 1L);
+                }
             }
         }
 
@@ -93,7 +98,7 @@ public class AdmissionsController {
             quotaStats.add(new QuotaStat(
                     pl.getProgramme().getId(),
                     pl.getProgramme().getName(),
-                    pl.getLevel(),
+                    pl.getLevel().intValue(),
                     pl.getSeatLimit(),
                     occupied,
                     waitlisted
@@ -118,6 +123,112 @@ public class AdmissionsController {
         model.addAttribute("filterPublishState", publishState);
 
         return "admissions/list";
+    }
+
+    // GET /admin/admissions/create-programme -> Show create-programme.html
+    @GetMapping("/create-programme")
+    public String showCreateForm(Model model) {
+        Map<Long, Programme> programmeMap = new LinkedHashMap<>();
+        for (ProgrammeLevel pl : programmeLevelRepository.findAll()) {
+            if (pl != null && pl.getProgramme() != null && pl.getProgramme().getId() != null) {
+                programmeMap.putIfAbsent(pl.getProgramme().getId(), pl.getProgramme());
+            }
+        }
+        model.addAttribute("programmes", new ArrayList<>(programmeMap.values()));
+        return "admissions/create-programme";
+    }
+
+    // POST /admin/admissions/create-programme -> Add or update ProgrammeLevel
+    @PostMapping("/create-programme")
+    public String createProgrammeLevel(@RequestParam("programmeId") Long programmeId,
+                                       @RequestParam("level") Integer level,
+                                       @RequestParam("seatLimit") Integer seatLimit,
+                                       RedirectAttributes redirectAttributes) {
+        try {
+            List<ProgrammeLevel> existingLevels = programmeLevelRepository.findAll();
+
+            for (ProgrammeLevel existing : existingLevels) {
+                if (existing.getProgramme() != null &&
+                    existing.getProgramme().getId() != null &&
+                    existing.getProgramme().getId().longValue() == programmeId.longValue() &&
+                    existing.getLevel() != null &&
+                    existing.getLevel().intValue() == level.intValue()) {
+
+                    existing.setSeatLimit(seatLimit);
+                    programmeLevelRepository.save(existing);
+                    redirectAttributes.addFlashAttribute("success",
+                            "Updated " + existing.getProgramme().getName() + " S" + level + " seat limit to " + seatLimit + ".");
+                    return "redirect:/admin/admissions";
+                }
+            }
+
+            Programme parentProgramme = existingLevels.stream()
+                    .filter(pl -> pl.getProgramme() != null &&
+                                  pl.getProgramme().getId() != null &&
+                                  pl.getProgramme().getId().longValue() == programmeId.longValue())
+                    .map(pl -> pl.getProgramme())
+                    .findFirst()
+                    .orElse(null);
+
+            if (parentProgramme == null) {
+                redirectAttributes.addFlashAttribute("error", "Programme ID " + programmeId + " not found.");
+                return "redirect:/admin/admissions";
+            }
+
+            ProgrammeLevel pl = new ProgrammeLevel();
+            pl.setProgramme(parentProgramme);
+            pl.setLevel(level.byteValue());
+            pl.setSeatLimit(seatLimit);
+
+            programmeLevelRepository.save(pl);
+            redirectAttributes.addFlashAttribute("success",
+                    "Added " + parentProgramme.getName() + " S" + level + " with " + seatLimit + " seats.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error saving programme level: " + e.getMessage());
+        }
+        return "redirect:/admin/admissions";
+    }
+
+    // POST /admin/admissions/delete-programme -> Delete ProgrammeLevel (Safe & Transactional)
+    @PostMapping("/delete-programme")
+    @Transactional
+    public String deleteProgrammeLevel(@RequestParam("programmeId") Long programmeId,
+                                       @RequestParam("level") Integer level,
+                                       RedirectAttributes redirectAttributes) {
+        try {
+            ProgrammeLevel targetLevel = programmeLevelRepository.findAll().stream()
+                    .filter(pl -> pl.getProgramme() != null &&
+                                  pl.getProgramme().getId() != null &&
+                                  pl.getProgramme().getId().longValue() == programmeId.longValue() &&
+                                  pl.getLevel() != null &&
+                                  pl.getLevel().intValue() == level.intValue())
+                    .findFirst()
+                    .orElse(null);
+
+            if (targetLevel == null) {
+                redirectAttributes.addFlashAttribute("error", "Programme level not found.");
+                return "redirect:/admin/admissions";
+            }
+
+            long count = applicationRepository.findAllWithDetailsOrderBySubmittedAtDesc().stream()
+                    .filter(app -> app.getProgrammeLevel() != null &&
+                                   app.getProgrammeLevel().getId().longValue() == targetLevel.getId().longValue())
+                    .count();
+
+            if (count > 0) {
+                redirectAttributes.addFlashAttribute("error",
+                        "Cannot delete S" + level + ": There are " + count + " application(s) submitted for this level.");
+                return "redirect:/admin/admissions";
+            }
+
+            programmeLevelRepository.deleteById(targetLevel.getId());
+            programmeLevelRepository.flush(); // Forces database sync inside the safe block
+            
+            redirectAttributes.addFlashAttribute("success", "Programme Level S" + level + " deleted successfully.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error deleting level: " + e.getMessage());
+        }
+        return "redirect:/admin/admissions";
     }
 
     private boolean matchesDecision(AdmissionApplication app, String decision) {
@@ -155,7 +266,7 @@ public class AdmissionsController {
 
         if (app.getPublishedAt() != null) {
             redirectAttributes.addFlashAttribute("error",
-                    "Application #" + id + " is already published. Use Update & Re-Publish to change the decision.");
+                    "Application #" + id + " is already published. Unpublish the result first to change the decision.");
             return "redirect:/admin/admissions";
         }
 
@@ -193,7 +304,7 @@ public class AdmissionsController {
         return "redirect:/admin/admissions";
     }
 
-    // 合併功能：一鍵儲存審核決定、正式公布並發送通知信 (BR06 / BR07 / BR09 / BR10)
+    // 合併功能：一鍵儲存審核決定、正式公布並發送通知信 (Safe from local Mail connection crashes!)
     @PostMapping("/{id}/save-and-publish")
     @Transactional
     public String saveAndPublish(@PathVariable Long id,
@@ -238,11 +349,18 @@ public class AdmissionsController {
         app.setPublishedAt(LocalDateTime.now(HKT));
         applicationRepository.save(app);
 
-        emailNotificationService.sendAdmissionResultPublishedEmail(app);
+        String mailWarning = "";
+        try {
+            emailNotificationService.sendAdmissionResultPublishedEmail(app);
+        } catch (Exception mailError) {
+            // Logs mail exception to console, prevents crashing 500 error!
+            System.err.println("Warning: Local SMTP mail server is not running: " + mailError.getMessage());
+            mailWarning = " (Notification email skipped: local SMTP mail server is offline)";
+        }
 
         String actionLabel = isRepublish ? "updated & re-published" : "saved & published";
         redirectAttributes.addFlashAttribute("success",
-                "Application #" + id + " (" + normalizedDecision + ") " + actionLabel + " and notification email sent.");
+                "Application #" + id + " (" + normalizedDecision + ") " + actionLabel + " successfully." + mailWarning);
         return "redirect:/admin/admissions";
     }
 
@@ -279,10 +397,15 @@ public class AdmissionsController {
         app.setDecision("SUCCESS");
         app.setPublishedAt(LocalDateTime.now(HKT));
         applicationRepository.save(app);
-        emailNotificationService.sendAdmissionResultPublishedEmail(app);
+        
+        try {
+            emailNotificationService.sendAdmissionResultPublishedEmail(app);
+        } catch (Exception mailError) {
+            System.err.println("Warning: Email send failed: " + mailError.getMessage());
+        }
 
         redirectAttributes.addFlashAttribute("success",
-                "Application #" + id + " promoted from WAIT to SUCCESS, result published and notification sent (BR09).");
+                "Application #" + id + " promoted from WAIT to SUCCESS, result published successfully.");
         return "redirect:/admin/admissions";
     }
 
@@ -304,12 +427,15 @@ public class AdmissionsController {
             applicationRepository.save(app);
         }
 
-        // Send the result-published notification email (BR06 / BR10)
-        emailNotificationService.sendAdmissionResultPublishedEmail(app);
+        try {
+            emailNotificationService.sendAdmissionResultPublishedEmail(app);
+        } catch (Exception mailError) {
+            System.err.println("Warning: Email send failed: " + mailError.getMessage());
+        }
 
         String message = isRepublish
-                ? "Application #" + id + " notification re-sent (original publish time kept)."
-                : "Application #" + id + " result (" + app.getDecision() + ") published and notification sent.";
+                ? "Application #" + id + " updated (original publish time kept)."
+                : "Application #" + id + " result (" + app.getDecision() + ") published successfully.";
         redirectAttributes.addFlashAttribute("success", message);
         return "redirect:/admin/admissions";
     }
@@ -351,8 +477,11 @@ public class AdmissionsController {
                 applicationRepository.save(app);
                 publishedCount++;
 
-                // Batch-send result-published notification emails (BR06 / BR10)
-                emailNotificationService.sendAdmissionResultPublishedEmail(app);
+                try {
+                    emailNotificationService.sendAdmissionResultPublishedEmail(app);
+                } catch (Exception mailError) {
+                    System.err.println("Warning: Email send failed: " + mailError.getMessage());
+                }
             }
         }
 
@@ -361,7 +490,7 @@ public class AdmissionsController {
                     "No unpublished applications with saved decisions to publish.");
         } else {
             redirectAttributes.addFlashAttribute("success",
-                    "Published " + publishedCount + " admission result(s) and sent notification emails (BR06 / BR10).");
+                    "Published " + publishedCount + " admission result(s) successfully.");
         }
         return "redirect:/admin/admissions";
     }

@@ -9,11 +9,11 @@ public class QuotaStat {
     private final long waitlisted;
     private final long remaining;
 
-    public QuotaStat(Long programmeId, String programmeName, Byte level, int seatLimit,
+    public QuotaStat(Long programmeId, String programmeName, Integer level, int seatLimit,
                      long occupied, long waitlisted) {
         this.programmeId = programmeId;
         this.programmeName = programmeName;
-        this.level = level;
+        this.level = level == null ? null : level.byteValue();
         this.seatLimit = seatLimit;
         this.occupied = occupied;
         this.waitlisted = waitlisted;

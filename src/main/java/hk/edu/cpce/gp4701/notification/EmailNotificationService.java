@@ -2,11 +2,12 @@ package hk.edu.cpce.gp4701.notification;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 import hk.edu.cpce.gp4701.model.Account;
 import hk.edu.cpce.gp4701.model.AdmissionApplication;
@@ -16,14 +17,18 @@ public class EmailNotificationService {
 
     private static final Logger log = LoggerFactory.getLogger(EmailNotificationService.class);
 
-    @Autowired(required = false)
-    private JavaMailSender mailSender;
+    private final JavaMailSender mailSender;
+    private final String mailUsername;
+    private final String fromAddress;
 
-    @Value("${spring.mail.username:}")
-    private String mailUsername;
-
-    @Value("${app.mail.from:admissions@cis.edu.hk}")
-    private String fromAddress;
+    public EmailNotificationService(
+            Optional<JavaMailSender> mailSender,
+            @Value("${spring.mail.username:}") String mailUsername,
+            @Value("${app.mail.from:admissions@cis.edu.hk}") String fromAddress) {
+        this.mailSender = mailSender.orElse(null);
+        this.mailUsername = mailUsername;
+        this.fromAddress = fromAddress;
+    }
 
     /**
      * 電郵 1：註冊 6 位數 OTP 驗證信 (FR02 / BR02)
