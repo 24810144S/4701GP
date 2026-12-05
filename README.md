@@ -1,3 +1,5 @@
+Software requirement
+
 | Component | Version or Configuration | Purpose / Notes |
 |---|---|---|
 | Java | Java 17 | Required by the project configuration. The JDK vendor and patch version have not been recorded. |
