@@ -119,10 +119,10 @@
                                 </span>
                             </td>
 
-                            <!-- S1 to S6 remaining seats / maximum limit -->
+                            <!-- S1 to S6 remaining / maximum: recompute from the current seat limit and occupied seats on each page load -->
                             <td th:each="lvl : ${entry.value}" class="py-4 px-2.5 text-center font-mono text-xs whitespace-nowrap">
                                 <span class="inline-block px-2.5 py-1 rounded-md font-bold border"
-                                      th:with="left=${remainingByLevelId[lvl.id]}"
+                                      th:with="occupied=${@admissionApplicationRepository.countOccupiedSeats(lvl.id)}, rawLeft=${lvl.seatLimit - occupied}, left=${rawLeft < 0 ? 0 : rawLeft}"
                                       th:classappend="${left <= 0} ? 'bg-rose-50 text-rose-700 border-rose-200' : (${left <= 5} ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50/70 text-emerald-800 border-emerald-200')"
                                       th:text="${left} + ' / ' + ${lvl.seatLimit}">
                                     30 / 30
