@@ -95,9 +95,10 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200">
-                        <!-- 動態遍歷 programmeMap，支援 Open / Closed / Cancelled 三種狀態 -->
+                        <!-- 動態遍歷 programmeMap：若課程名稱含 Cancelled 或所有年級 seatLimit 皆為 0，則顯示 Cancelled -->
                         <tr th:each="entry : ${programmeMap}"
-                            th:with="isCancelled=${entry.key.cancelled == true},
+                            th:with="totalSeats=${#aggregates.sum(entry.value.![seatLimit])},
+                                     isCancelled=${#strings.containsIgnoreCase(entry.key.name, 'cancelled') or (totalSeats != null and totalSeats == 0)},
                                      isOpen=${!isCancelled and (entry.key.applicationDeadline == null or entry.key.applicationDeadline.isAfter(nowHkt))}"
                             th:classappend="${isCancelled} ? 'bg-slate-50/70 opacity-80' : 'hover:bg-slate-50/80'"
                             class="transition">
