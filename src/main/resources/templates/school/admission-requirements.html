@@ -8,8 +8,10 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
+    
     <div th:replace="~{fragments/layout :: navbar}"></div>
 
+    
     <header class="bg-slate-900 text-white border-b border-slate-800">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
             <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
@@ -25,6 +27,7 @@
                     </p>
                 </div>
 
+               
                 <div class="grid grid-cols-3 gap-3 shrink-0">
                     <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3 text-center">
                         <div class="text-lg sm:text-xl font-extrabold text-amber-400">S1 – S6</div>
@@ -43,8 +46,10 @@
         </div>
     </header>
 
+    
     <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-10 flex-grow space-y-10">
 
+      
         <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-6 py-5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-4">
                 <div>
@@ -57,6 +62,7 @@
                     </p>
                 </div>
 
+                
                 <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
                     <span class="inline-flex items-center gap-1.5">
                         <span class="w-2.5 h-2.5 rounded bg-emerald-100 border border-emerald-300"></span> Available
@@ -66,6 +72,9 @@
                     </span>
                     <span class="inline-flex items-center gap-1.5">
                         <span class="w-2.5 h-2.5 rounded bg-rose-100 border border-rose-300"></span> Full (0)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded bg-slate-200 border border-slate-300"></span> Cancelled
                     </span>
                 </div>
             </div>
@@ -87,33 +96,63 @@
                     </thead>
                     <tbody class="divide-y divide-slate-200">
                         <tr th:each="entry : ${programmeMap}"
-                            th:with="isOpen=${entry.key.applicationDeadline == null or entry.key.applicationDeadline.isAfter(nowHkt)}"
-                            class="hover:bg-slate-50/80 transition">
+                            th:with="isAllCancelled=${#lists.isEmpty(entry.value) or #strings.containsIgnoreCase(entry.key.name, 'cancelled')},
+                                     isOpen=${!isAllCancelled and (entry.key.applicationDeadline == null or entry.key.applicationDeadline.isAfter(nowHkt))}"
+                            th:classappend="${isAllCancelled} ? 'bg-slate-50/70 opacity-85' : 'hover:bg-slate-50/80'"
+                            class="transition">
 
+                            
                             <td class="py-4 px-5">
-                                <div class="font-bold text-slate-900 whitespace-nowrap" th:text="${entry.key.name}">HKDSE Programme</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">Full-time Secondary Track</div>
+                                <div class="font-bold whitespace-nowrap"
+                                     th:classappend="${isAllCancelled} ? 'text-slate-400 line-through' : 'text-slate-900'"
+                                     th:text="${entry.key.name}">HKDSE Programme</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5"
+                                     th:text="${isAllCancelled} ? 'Programme Cancelled' : 'Full-time Secondary Track'">Full-time Secondary Track</div>
                             </td>
 
+                            
                             <td class="py-4 px-4 whitespace-nowrap">
-                                <div class="font-mono text-xs font-semibold text-slate-800"
+                                <div class="font-mono text-xs font-semibold"
+                                     th:classappend="${isAllCancelled} ? 'text-slate-400' : 'text-slate-800'"
                                      th:text="${entry.key.applicationDeadline != null ? #temporals.format(entry.key.applicationDeadline, 'yyyy-MM-dd HH:mm') : 'Rolling Admission'}">
                                     2026-12-15 23:59
                                 </div>
-                                <span th:if="${isOpen}"
+                               
+                                <span th:if="${isAllCancelled}"
+                                      class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold bg-slate-200 text-slate-700 border border-slate-300 px-2 py-0.5 rounded-full">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span> Cancelled
+                                </span>
+                                
+                                <span th:if="${!isAllCancelled and isOpen}"
                                       class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Open
                                 </span>
-                                <span th:unless="${isOpen}"
+                                
+                                <span th:if="${!isAllCancelled and !isOpen}"
                                       class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full">
                                     <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Closed
                                 </span>
                             </td>
 
-                            <!-- S1 to S6 remaining / maximum: recompute from the current seat limit and occupied seats on each page load -->
-                            <td th:each="lvl : ${entry.value}" class="py-4 px-2.5 text-center font-mono text-xs whitespace-nowrap">
-                                <span class="inline-block px-2.5 py-1 rounded-md font-bold border"
-                                      th:with="occupied=${@admissionApplicationRepository.countOccupiedSeats(lvl.id)}, rawLeft=${lvl.seatLimit - occupied}, left=${rawLeft < 0 ? 0 : rawLeft}"
+                           
+                            <td th:each="grade : ${#numbers.sequence(1, 6)}"
+                                th:with="matchedLevels=${entry.value.?[level == #vars.grade]},
+                                         hasLevel=${!isAllCancelled and !#lists.isEmpty(matchedLevels)}"
+                                class="py-4 px-2.5 text-center font-mono text-xs whitespace-nowrap">
+
+                                
+                                <span th:unless="${hasLevel}"
+                                      class="inline-block px-2.5 py-1 rounded-md font-semibold bg-slate-100 text-slate-400 border border-slate-200">
+                                    Cancelled
+                                </span>
+
+                                
+                                <span th:if="${hasLevel}"
+                                      th:with="lvl=${matchedLevels[0]},
+                                               occupied=${@admissionApplicationRepository.countOccupiedSeats(lvl.id)},
+                                               rawLeft=${lvl.seatLimit - occupied},
+                                               left=${rawLeft < 0 ? 0 : rawLeft}"
+                                      class="inline-block px-2.5 py-1 rounded-md font-bold border"
                                       th:classappend="${left <= 0} ? 'bg-rose-50 text-rose-700 border-rose-200' : (${left <= 5} ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50/70 text-emerald-800 border-emerald-200')"
                                       th:text="${left} + ' / ' + ${lvl.seatLimit}">
                                     30 / 30
@@ -127,7 +166,12 @@
                                     <span>Apply Now</span>
                                     <span>&rarr;</span>
                                 </a>
-                                <button th:unless="${isOpen}"
+                                <button th:if="${isAllCancelled}"
+                                        disabled
+                                        class="inline-block bg-slate-200 text-slate-500 border border-slate-300 font-semibold text-xs px-4 py-2 rounded-lg cursor-not-allowed">
+                                    Cancelled
+                                </button>
+                                <button th:if="${!isAllCancelled and !isOpen}"
                                         disabled
                                         class="inline-block bg-slate-100 text-slate-400 border border-slate-200 font-semibold text-xs px-4 py-2 rounded-lg cursor-not-allowed">
                                     Closed
@@ -145,6 +189,7 @@
             </div>
         </section>
 
+        
         <section class="space-y-4">
             <div>
                 <h2 class="text-xl font-bold text-slate-900">2. Academic &amp; Assessment Entry Criteria</h2>
@@ -208,6 +253,7 @@
             </div>
         </section>
 
+        
         <section class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-800">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-700/80">
                 <div>
@@ -255,6 +301,7 @@
 
     </main>
 
+    
     <div th:replace="~{fragments/layout :: footer}"></div>
 
 </body>
