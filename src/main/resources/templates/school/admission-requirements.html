@@ -8,10 +8,8 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- 共用導航列 -->
     <div th:replace="~{fragments/layout :: navbar}"></div>
 
-    <!-- 頁面深色標題橫幅 -->
     <header class="bg-slate-900 text-white border-b border-slate-800">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
             <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
@@ -27,7 +25,6 @@
                     </p>
                 </div>
 
-                <!-- 關鍵數據摘要卡片 -->
                 <div class="grid grid-cols-3 gap-3 shrink-0">
                     <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3 text-center">
                         <div class="text-lg sm:text-xl font-extrabold text-amber-400">S1 – S6</div>
@@ -46,10 +43,8 @@
         </div>
     </header>
 
-    <!-- 主內容區 -->
     <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-10 flex-grow space-y-10">
 
-        <!-- 區塊 1: S1–S6 名額上限與截止日期總表 (從資料庫動態讀取) -->
         <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-6 py-5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-4">
                 <div>
@@ -62,7 +57,6 @@
                     </p>
                 </div>
 
-                <!-- 圖例說明 -->
                 <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
                     <span class="inline-flex items-center gap-1.5">
                         <span class="w-2.5 h-2.5 rounded bg-emerald-100 border border-emerald-300"></span> Available
@@ -92,18 +86,15 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200">
-                        <!-- 動態遍歷 programmeMap -->
                         <tr th:each="entry : ${programmeMap}"
                             th:with="isOpen=${entry.key.applicationDeadline == null or entry.key.applicationDeadline.isAfter(nowHkt)}"
                             class="hover:bg-slate-50/80 transition">
 
-                            <!-- 課程名稱 -->
                             <td class="py-4 px-5">
                                 <div class="font-bold text-slate-900 whitespace-nowrap" th:text="${entry.key.name}">HKDSE Programme</div>
                                 <div class="text-[11px] text-slate-400 mt-0.5">Full-time Secondary Track</div>
                             </td>
 
-                            <!-- 截止日期與狀態標籤 -->
                             <td class="py-4 px-4 whitespace-nowrap">
                                 <div class="font-mono text-xs font-semibold text-slate-800"
                                      th:text="${entry.key.applicationDeadline != null ? #temporals.format(entry.key.applicationDeadline, 'yyyy-MM-dd HH:mm') : 'Rolling Admission'}">
@@ -129,7 +120,6 @@
                                 </span>
                             </td>
 
-                            <!-- Apply 入口按鈕 -->
                             <td class="py-4 px-5 text-right whitespace-nowrap">
                                 <a th:if="${isOpen}"
                                    th:href="@{/application/new(programmeId=${entry.key.id})}"
@@ -145,7 +135,6 @@
                             </td>
                         </tr>
 
-                        <!-- 若資料庫尚未初始化資料時的預設提示 -->
                         <tr th:if="${#maps.isEmpty(programmeMap)}">
                             <td colspan="9" class="py-10 text-center text-slate-400 text-sm">
                                 No programme quota records found in database. Please run <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">data.sql</code>.
@@ -156,7 +145,6 @@
             </div>
         </section>
 
-        <!-- 區塊 2: 各課程入學要求 (Entry Requirements) -->
         <section class="space-y-4">
             <div>
                 <h2 class="text-xl font-bold text-slate-900">2. Academic &amp; Assessment Entry Criteria</h2>
@@ -164,7 +152,6 @@
             </div>
 
             <div class="grid md:grid-cols-2 gap-6">
-                <!-- HKDSE 入學要求 -->
                 <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-blue-600 p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-5">
                     <div class="space-y-4">
                         <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
@@ -192,7 +179,6 @@
                     </div>
                 </div>
 
-                <!-- IB Programme 入學要求 -->
                 <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-amber-500 p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-5">
                     <div class="space-y-4">
                         <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
@@ -222,7 +208,6 @@
             </div>
         </section>
 
-        <!-- 區塊 3: 四步申請流程與快速註冊引導 -->
         <section class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-800">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-700/80">
                 <div>
@@ -244,7 +229,6 @@
                 </div>
             </div>
 
-            <!-- 四步驟導覽 -->
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6 text-xs">
                 <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
                     <span class="inline-block px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold mb-2">Step 1</span>
@@ -271,7 +255,6 @@
 
     </main>
 
-    <!-- 共用頁尾 -->
     <div th:replace="~{fragments/layout :: footer}"></div>
 
 </body>

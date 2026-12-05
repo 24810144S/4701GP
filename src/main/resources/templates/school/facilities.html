@@ -8,10 +8,8 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- 共用導航列 -->
     <div th:replace="~{fragments/layout :: navbar}"></div>
 
-    <!-- 頁面標題橫幅 -->
     <header class="bg-slate-900 text-white py-12 px-4 border-b border-slate-800">
         <div class="max-w-6xl mx-auto">
             <span class="text-amber-400 font-bold text-xs uppercase tracking-wider">Campus Infrastructure</span>
@@ -22,10 +20,8 @@
         </div>
     </header>
 
-    <!-- 主內容區：圖文列表 -->
     <main class="max-w-6xl mx-auto px-4 py-10 flex-grow space-y-10">
 
-        <!-- 科學與科技實驗室專區 -->
         <section>
             <h2 class="text-xl font-bold text-slate-900 mb-5 flex items-center gap-2">
                 <span class="w-2 h-6 bg-blue-600 rounded-full"></span>
@@ -33,7 +29,6 @@
             </h2>
 
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- 設施卡片 1 -->
                 <article class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
                     <div class="h-40 bg-gradient-to-br from-blue-900 to-indigo-800 p-5 flex flex-col justify-between text-white">
                         <span class="self-start bg-white/20 text-xs font-semibold px-2.5 py-0.5 rounded">3/F Science Wing</span>
@@ -53,7 +48,6 @@
                     </div>
                 </article>
 
-                <!-- 設施卡片 2 -->
                 <article class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
                     <div class="h-40 bg-gradient-to-br from-slate-800 to-cyan-900 p-5 flex flex-col justify-between text-white">
                         <span class="self-start bg-white/20 text-xs font-semibold px-2.5 py-0.5 rounded">4/F Innovation Hub</span>
@@ -73,7 +67,6 @@
                     </div>
                 </article>
 
-                <!-- 設施卡片 3 -->
                 <article class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
                     <div class="h-40 bg-gradient-to-br from-emerald-900 to-teal-800 p-5 flex flex-col justify-between text-white">
                         <span class="self-start bg-white/20 text-xs font-semibold px-2.5 py-0.5 rounded">2/F Learning Commons</span>
@@ -95,7 +88,6 @@
             </div>
         </section>
 
-        <!-- 體育與藝術設施專區 -->
         <section>
             <h2 class="text-xl font-bold text-slate-900 mb-5 flex items-center gap-2">
                 <span class="w-2 h-6 bg-amber-500 rounded-full"></span>
@@ -103,7 +95,6 @@
             </h2>
 
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- 設施卡片 4 -->
                 <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
                     <div class="text-xs font-bold text-amber-600 uppercase mb-1">G/F Sports Complex</div>
                     <h3 class="font-bold text-lg text-slate-900 mb-2">Multi-Purpose Indoor Gymnasium</h3>
@@ -112,7 +103,6 @@
                     </p>
                 </article>
 
-                <!-- 設施卡片 5 -->
                 <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
                     <div class="text-xs font-bold text-amber-600 uppercase mb-1">1/F Performing Arts</div>
                     <h3 class="font-bold text-lg text-slate-900 mb-2">School Auditorium &amp; Chapel</h3>
@@ -121,7 +111,6 @@
                     </p>
                 </article>
 
-                <!-- 設施卡片 6 -->
                 <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
                     <div class="text-xs font-bold text-amber-600 uppercase mb-1">G/F Student Hub</div>
                     <h3 class="font-bold text-lg text-slate-900 mb-2">Healthy Dining Commons</h3>
@@ -134,7 +123,6 @@
 
     </main>
 
-    <!-- 共用頁尾 -->
     <div th:replace="~{fragments/layout :: footer}"></div>
 
 </body>

@@ -8,10 +8,8 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- 共用導航列 -->
     <div th:replace="~{fragments/layout :: navbar}"></div>
 
-    <!-- 頁面標題橫幅 -->
     <header class="bg-slate-900 text-white py-12 px-4 border-b border-slate-800">
         <div class="max-w-6xl mx-auto">
             <span class="text-amber-400 font-bold text-xs uppercase tracking-wider">Academic Pathways (S1 – S6)</span>
@@ -22,10 +20,8 @@
         </div>
     </header>
 
-    <!-- 主內容區 -->
     <main class="max-w-6xl mx-auto px-4 py-10 flex-grow space-y-10">
 
-        <!-- 學制階段總覽 (Junior vs Senior Secondary) -->
         <section class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-sm">
             <h2 class="text-xl font-bold text-slate-900 mb-4">Two-Stage Secondary Progression</h2>
             <div class="grid md:grid-cols-2 gap-6">
@@ -46,10 +42,8 @@
             </div>
         </section>
 
-        <!-- 兩大核心課程體系對比卡片 -->
         <section class="grid lg:grid-cols-2 gap-8">
 
-            <!-- 課程 1: HKDSE Programme -->
             <div class="bg-white rounded-xl border-2 border-blue-900/15 shadow-sm overflow-hidden flex flex-col">
                 <div class="bg-blue-950 text-white p-6">
                     <div class="flex justify-between items-center mb-2">
@@ -86,7 +80,6 @@
                 </div>
             </div>
 
-            <!-- 課程 2: IB Programme -->
             <div class="bg-white rounded-xl border-2 border-amber-500/30 shadow-sm overflow-hidden flex flex-col">
                 <div class="bg-slate-900 text-white p-6">
                     <div class="flex justify-between items-center mb-2">
@@ -127,7 +120,6 @@
 
     </main>
 
-    <!-- 共用頁尾 -->
     <div th:replace="~{fragments/layout :: footer}"></div>
 
 </body>

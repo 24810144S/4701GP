@@ -8,10 +8,8 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- 共用導航列 -->
     <div th:replace="~{fragments/layout :: navbar}"></div>
 
-    <!-- Hero 橫幅 -->
     <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 text-white py-14 px-4">
         <div class="max-w-6xl mx-auto">
             <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-semibold px-3 py-1 rounded-full mb-3">
@@ -34,10 +32,8 @@
         </div>
     </header>
 
-    <!-- 主內容區 -->
     <main class="max-w-6xl mx-auto px-4 py-10 space-y-12 flex-grow">
 
-        <!-- 區塊 1: 學校背景 (School Background) -->
         <section class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-sm">
             <div class="flex items-center gap-2 text-blue-700 font-bold text-xs uppercase tracking-wider mb-1">
                 <span>01 / School Background</span>
@@ -73,14 +69,12 @@
             </div>
         </section>
 
-        <!-- 區塊 2: 教師資料 (Academic Teacher Information) -->
         <section>
             <div class="flex items-center gap-2 text-blue-700 font-bold text-xs uppercase tracking-wider mb-1">
                 <span>02 / Academic Leadership</span>
             </div>
             <h2 class="text-2xl font-bold text-slate-900 mb-5">Academic Teachers &amp; Faculty</h2>
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- 教師卡片 1 -->
                 <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
                     <div class="w-12 h-12 rounded-full bg-slate-900 text-amber-400 font-bold flex items-center justify-center text-lg mb-4">
                         DC
@@ -92,7 +86,6 @@
                     </p>
                 </div>
 
-                <!-- 教師卡片 2 -->
                 <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
                     <div class="w-12 h-12 rounded-full bg-blue-900 text-white font-bold flex items-center justify-center text-lg mb-4">
                         SL
@@ -104,7 +97,6 @@
                     </p>
                 </div>
 
-                <!-- 教師卡片 3 -->
                 <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
                     <div class="w-12 h-12 rounded-full bg-emerald-800 text-white font-bold flex items-center justify-center text-lg mb-4">
                         MW
@@ -118,7 +110,6 @@
             </div>
         </section>
 
-        <!-- 區塊 3: 位置地圖 (Location Map - 圖片占位) -->
         <section class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-sm">
             <div class="flex items-center gap-2 text-blue-700 font-bold text-xs uppercase tracking-wider mb-1">
                 <span>03 / Campus Location</span>
@@ -142,7 +133,6 @@
                     </div>
                 </div>
 
-                <!-- 地址與交通資訊 -->
                 <div class="md:col-span-2 space-y-4 text-sm text-slate-600">
                     <div>
                         <h4 class="font-bold text-slate-900">Campus Address</h4>
@@ -166,7 +156,6 @@
 
     </main>
 
-    <!-- 共用頁尾 -->
     <div th:replace="~{fragments/layout :: footer}"></div>
 
 </body>
