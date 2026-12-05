@@ -66,7 +66,6 @@ public class IdentityController {
             return "identity/register";
         }
 
-        // 驗證電話號碼必須為 8 位純數字
         if (!trimmedPhone.matches("^[0-9]{8}$")) {
             model.addAttribute("error", "Telephone number must be exactly 8 digits.");
             model.addAttribute("fullName", trimmedName);
@@ -76,7 +75,6 @@ public class IdentityController {
             return "identity/register";
         }
 
-        // 1. 清理並驗證 HKID 格式（支援 A123456(7) 或 A1234567，含雙字母開頭如 AB123456(A)）
         String rawHkid = trimmedHkid.replaceAll("[\\s()]", "");
         if (!rawHkid.matches("^[A-Z]{1,2}[0-9]{6}[0-9A]$")) {
             model.addAttribute("error", "Invalid HKID format. Example: A123456(7) or A1234567.");
@@ -87,11 +85,9 @@ public class IdentityController {
             return "identity/register";
         }
 
-        // 統一格式化為標準帶括號形式，例如 A123456(7)
         String normalizedHkid = rawHkid.substring(0, rawHkid.length() - 1)
                 + "(" + rawHkid.charAt(rawHkid.length() - 1) + ")";
 
-        // 2. 檢查 Email 是否重複
         if (accountRepository.existsByEmail(normalizedEmail)) {
             model.addAttribute("error", "This email address is already registered.");
             model.addAttribute("fullName", trimmedName);
@@ -101,7 +97,6 @@ public class IdentityController {
             return "identity/register";
         }
 
-        // 3. 檢查 HKID 是否重複（同時比對帶括號與無括號，防止舊測試資料漏網）
         if (accountRepository.existsByHkid(normalizedHkid) || accountRepository.existsByHkid(rawHkid)) {
             model.addAttribute("error", "This HKID is already registered.");
             model.addAttribute("fullName", trimmedName);
@@ -111,7 +106,6 @@ public class IdentityController {
             return "identity/register";
         }
 
-        // 產生 6 位數一次性驗證碼 (000000 - 999999)
         String rawCode = String.format("%06d", RANDOM.nextInt(1_000_000));
 
         Account account = new Account();
@@ -126,7 +120,6 @@ public class IdentityController {
 
         accountRepository.save(account);
 
-        // 呼叫成員 E 的郵件服務寄出 6 位數 OTP 驗證信 (FR02 / BR02 / BR10)
         emailNotificationService.sendRegistrationOtpEmail(normalizedEmail, trimmedName, rawCode);
 
         String encodedEmail = UriUtils.encodeQueryParam(normalizedEmail, StandardCharsets.UTF_8);
@@ -154,7 +147,6 @@ public class IdentityController {
         }
 
         Account account = optAccount.get();
-        // BR03: 必須仍處於未驗證狀態、驗證碼存在且比對相符
         if (account.getVerifiedAt() != null
                 || account.getVerificationCodeHash() == null
                 || !passwordEncoder.matches(trimmedCode, account.getVerificationCodeHash())) {
@@ -162,8 +154,7 @@ public class IdentityController {
             model.addAttribute("email", normalizedEmail);
             return "identity/verify-email";
         }
-
-        // 驗證成功：寫入香港時間並清空驗證碼雜湊，確保不可重複使用
+        
         account.setVerifiedAt(LocalDateTime.now(HKT));
         account.setVerificationCodeHash(null);
         accountRepository.save(account);
