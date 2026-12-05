@@ -38,9 +38,9 @@ public class AdmissionsController {
     private final EmailNotificationService emailNotificationService;
 
     public AdmissionsController(AdmissionApplicationRepository applicationRepository,
-                                ProgrammeLevelRepository programmeLevelRepository,
-                                AccountRepository accountRepository,
-                                EmailNotificationService emailNotificationService) {
+            ProgrammeLevelRepository programmeLevelRepository,
+            AccountRepository accountRepository,
+            EmailNotificationService emailNotificationService) {
         this.applicationRepository = applicationRepository;
         this.programmeLevelRepository = programmeLevelRepository;
         this.accountRepository = accountRepository;
@@ -63,17 +63,17 @@ public class AdmissionsController {
 
     @GetMapping
     public String list(@RequestParam(required = false) Long programmeId,
-                       @RequestParam(required = false) Integer level,
-                       @RequestParam(required = false) String decision,
-                       @RequestParam(required = false) String publishState,
-                       Model model) {
+            @RequestParam(required = false) Integer level,
+            @RequestParam(required = false) String decision,
+            @RequestParam(required = false) String publishState,
+            Model model) {
         List<ProgrammeLevel> allLevels = new ArrayList<>(programmeLevelRepository.findAll());
-        allLevels.removeIf(pl -> pl == null || pl.getProgramme() == null || pl.getProgramme().getId() == null || pl.getLevel() == null);
+        allLevels.removeIf(pl -> pl == null || pl.getProgramme() == null || pl.getProgramme().getId() == null
+                || pl.getLevel() == null);
         allLevels.sort(Comparator.comparing((ProgrammeLevel pl) -> pl.getProgramme().getId())
-            .thenComparing(pl -> pl.getLevel()));
+                .thenComparing(pl -> pl.getLevel()));
 
-        List<AdmissionApplication> allApplications =
-                applicationRepository.findAllWithDetailsOrderBySubmittedAtDesc();
+        List<AdmissionApplication> allApplications = applicationRepository.findAllWithDetailsOrderBySubmittedAtDesc();
 
         Map<Long, Long> waitlistedByLevelId = new LinkedHashMap<>();
         for (AdmissionApplication app : allApplications) {
@@ -101,12 +101,12 @@ public class AdmissionsController {
                     pl.getLevel().intValue(),
                     pl.getSeatLimit(),
                     occupied,
-                    waitlisted
-            ));
+                    waitlisted));
         }
 
         List<AdmissionApplication> applications = allApplications.stream()
-                .filter(app -> programmeId == null || app.getProgrammeLevel().getProgramme().getId().equals(programmeId))
+                .filter(app -> programmeId == null
+                        || app.getProgrammeLevel().getProgramme().getId().equals(programmeId))
                 .filter(app -> level == null || app.getProgrammeLevel().getLevel().intValue() == level)
                 .filter(app -> matchesDecision(app, decision))
                 .filter(app -> matchesPublishState(app, publishState))
@@ -125,7 +125,6 @@ public class AdmissionsController {
         return "admissions/list";
     }
 
-    // GET /admin/admissions/create-programme
     @GetMapping("/create-programme")
     public String showCreateForm(Model model) {
         Map<Long, Programme> programmeMap = new LinkedHashMap<>();
@@ -138,34 +137,34 @@ public class AdmissionsController {
         return "admissions/create-programme";
     }
 
-    // POST /admin/admissions/create-programme -> Add or update ProgrammeLevel
     @PostMapping("/create-programme")
     public String createProgrammeLevel(@RequestParam("programmeId") Long programmeId,
-                                       @RequestParam("level") Integer level,
-                                       @RequestParam("seatLimit") Integer seatLimit,
-                                       RedirectAttributes redirectAttributes) {
+            @RequestParam("level") Integer level,
+            @RequestParam("seatLimit") Integer seatLimit,
+            RedirectAttributes redirectAttributes) {
         try {
             List<ProgrammeLevel> existingLevels = programmeLevelRepository.findAll();
 
             for (ProgrammeLevel existing : existingLevels) {
                 if (existing.getProgramme() != null &&
-                    existing.getProgramme().getId() != null &&
-                    existing.getProgramme().getId().longValue() == programmeId.longValue() &&
-                    existing.getLevel() != null &&
-                    existing.getLevel().intValue() == level.intValue()) {
+                        existing.getProgramme().getId() != null &&
+                        existing.getProgramme().getId().longValue() == programmeId.longValue() &&
+                        existing.getLevel() != null &&
+                        existing.getLevel().intValue() == level.intValue()) {
 
                     existing.setSeatLimit(seatLimit);
                     programmeLevelRepository.save(existing);
                     redirectAttributes.addFlashAttribute("success",
-                            "Updated " + existing.getProgramme().getName() + " S" + level + " seat limit to " + seatLimit + ".");
+                            "Updated " + existing.getProgramme().getName() + " S" + level + " seat limit to "
+                                    + seatLimit + ".");
                     return "redirect:/admin/admissions";
                 }
             }
 
             Programme parentProgramme = existingLevels.stream()
                     .filter(pl -> pl.getProgramme() != null &&
-                                  pl.getProgramme().getId() != null &&
-                                  pl.getProgramme().getId().longValue() == programmeId.longValue())
+                            pl.getProgramme().getId() != null &&
+                            pl.getProgramme().getId().longValue() == programmeId.longValue())
                     .map(pl -> pl.getProgramme())
                     .findFirst()
                     .orElse(null);
@@ -189,19 +188,18 @@ public class AdmissionsController {
         return "redirect:/admin/admissions";
     }
 
-    // POST /admin/admissions/delete-programme -> Delete ProgrammeLevel
     @PostMapping("/delete-programme")
     @Transactional
     public String deleteProgrammeLevel(@RequestParam("programmeId") Long programmeId,
-                                       @RequestParam("level") Integer level,
-                                       RedirectAttributes redirectAttributes) {
+            @RequestParam("level") Integer level,
+            RedirectAttributes redirectAttributes) {
         try {
             ProgrammeLevel targetLevel = programmeLevelRepository.findAll().stream()
                     .filter(pl -> pl.getProgramme() != null &&
-                                  pl.getProgramme().getId() != null &&
-                                  pl.getProgramme().getId().longValue() == programmeId.longValue() &&
-                                  pl.getLevel() != null &&
-                                  pl.getLevel().intValue() == level.intValue())
+                            pl.getProgramme().getId() != null &&
+                            pl.getProgramme().getId().longValue() == programmeId.longValue() &&
+                            pl.getLevel() != null &&
+                            pl.getLevel().intValue() == level.intValue())
                     .findFirst()
                     .orElse(null);
 
@@ -212,17 +210,18 @@ public class AdmissionsController {
 
             long count = applicationRepository.findAllWithDetailsOrderBySubmittedAtDesc().stream()
                     .filter(app -> app.getProgrammeLevel() != null &&
-                                   app.getProgrammeLevel().getId().longValue() == targetLevel.getId().longValue())
+                            app.getProgrammeLevel().getId().longValue() == targetLevel.getId().longValue())
                     .count();
 
             if (count > 0) {
                 redirectAttributes.addFlashAttribute("error",
-                        "Cannot delete S" + level + ": There are " + count + " application(s) submitted for this level.");
+                        "Cannot delete S" + level + ": There are " + count
+                                + " application(s) submitted for this level.");
                 return "redirect:/admin/admissions";
             }
 
             programmeLevelRepository.deleteById(targetLevel.getId());
-            programmeLevelRepository.flush(); // Forces database sync inside the safe block
+            programmeLevelRepository.flush();
 
             redirectAttributes.addFlashAttribute("success", "Programme Level S" + level + " deleted successfully.");
         } catch (Exception e) {
@@ -254,8 +253,8 @@ public class AdmissionsController {
     @PostMapping("/{id}/decision")
     @Transactional
     public String saveDecision(@PathVariable Long id,
-                               @RequestParam(required = false) String decision,
-                               RedirectAttributes redirectAttributes) {
+            @RequestParam(required = false) String decision,
+            RedirectAttributes redirectAttributes) {
         if (decision == null || decision.isBlank()) {
             redirectAttributes.addFlashAttribute("error", "Please select a decision before saving.");
             return "redirect:/admin/admissions";
@@ -307,8 +306,8 @@ public class AdmissionsController {
     @PostMapping("/{id}/save-and-publish")
     @Transactional
     public String saveAndPublish(@PathVariable Long id,
-                                 @RequestParam(required = false) String decision,
-                                 RedirectAttributes redirectAttributes) {
+            @RequestParam(required = false) String decision,
+            RedirectAttributes redirectAttributes) {
         if (decision == null || decision.isBlank()) {
             redirectAttributes.addFlashAttribute("error", "Please select a decision before saving.");
             return "redirect:/admin/admissions";
@@ -364,7 +363,6 @@ public class AdmissionsController {
         return "redirect:/admin/admissions";
     }
 
-    //Promote a waitlisted applicant to Success when a seat is available.
     @PostMapping("/{id}/promote")
     @Transactional
     public String promote(@PathVariable Long id, RedirectAttributes redirectAttributes) {
@@ -393,7 +391,6 @@ public class AdmissionsController {
             return "redirect:/admin/admissions";
         }
 
-        //Saving the promotion publishes the updated Success result and notifies the applicant
         app.setDecision("SUCCESS");
         app.setPublishedAt(LocalDateTime.now(HKT));
         applicationRepository.save(app);
@@ -409,7 +406,6 @@ public class AdmissionsController {
         return "redirect:/admin/admissions";
     }
 
-    // Withdraw a published result so the decision can be edited and re-published.
     @PostMapping("/{id}/unpublish")
     @Transactional
     public String unpublish(@PathVariable Long id, RedirectAttributes redirectAttributes) {
