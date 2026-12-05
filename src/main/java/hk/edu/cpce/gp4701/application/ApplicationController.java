@@ -56,7 +56,7 @@ public class ApplicationController {
                         .orElseThrow(() -> new IllegalStateException("No account found. Run SQL seed script first.")));
     }
 
-    // U11: GET /application (List View)
+    //GET /application (List View)
     @GetMapping
     @Transactional(readOnly = true)
     public String myApplications(Principal principal, Model model) {
@@ -73,7 +73,7 @@ public class ApplicationController {
         return "application/list";
     }
 
-    // U10: GET /application/new (Application Form)
+    //GET /application/new (Application Form)
     @GetMapping("/new")
     @Transactional(readOnly = true)
     public String newApplication(@RequestParam(required = false) Long programmeId,
@@ -96,7 +96,7 @@ public class ApplicationController {
         return "application/new";
     }
 
-    // U10: POST /application (Submit Form)
+    //POST /application (Submit Form)
     @PostMapping
     public String handleApplyForm(@RequestParam("programmeId") Long programmeId,
                                   @RequestParam("level") Integer level,
@@ -112,7 +112,7 @@ public class ApplicationController {
         }
     }
 
-    // U12: GET /application/{id} (Detail View)
+    //GET /application/{id} (Detail View)
     @GetMapping("/{id}")
     @Transactional(readOnly = true)
     public String detail(@PathVariable Long id, Principal principal, Model model) {
@@ -129,7 +129,7 @@ public class ApplicationController {
         return "application/detail";
     }
 
-    // U12: POST /application/{id}/accept
+    //POST /application/{id}/accept
     @PostMapping("/{id}/accept")
     public String acceptOffer(@PathVariable Long id, Principal principal, RedirectAttributes redirectAttributes) {
         Account account = resolveCurrentMember(principal);
@@ -142,7 +142,7 @@ public class ApplicationController {
         }
     }
 
-    // U12: POST /application/{id}/decline
+    //POST /application/{id}/decline
     @PostMapping("/{id}/decline")
     public String declineOffer(@PathVariable Long id, Principal principal, RedirectAttributes redirectAttributes) {
         Account account = resolveCurrentMember(principal);

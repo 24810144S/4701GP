@@ -24,7 +24,6 @@ public class ApplicationService {
 
     @Transactional
     public AdmissionApplication submitApplication(Account member, Long programmeId, Integer level) {
-        // 1. Locate the correct ProgrammeLevel using dual type-safe numeric comparisons
         ProgrammeLevel progLevel = programmeLevels.findAll().stream()
                 .filter(pl -> pl.getProgramme() != null && 
                               pl.getProgramme().getId() != null &&
@@ -36,29 +35,28 @@ public class ApplicationService {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("No admission seats are offered for this specific program and level."));
 
-        // 2. BR04 Check: Verify deadline using Hong Kong Time Zone
+        //Check: Verify deadline using Hong Kong Time Zone
         LocalDateTime nowHK = LocalDateTime.now(ZoneId.of("Asia/Hong_Kong"));
         if (progLevel.getProgramme().getApplicationDeadline() != null &&
                 nowHK.isAfter(progLevel.getProgramme().getApplicationDeadline())) {
-            throw new IllegalStateException("Submission rejected: The application deadline for this program has passed.");
+            throw new IllegalStateException("The application deadline for this program has passed.");
         }
 
-        // 3. Duplicate Prevention: Check if the user already applied for this specific program and grade level
+        //Duplicate Prevention: Check if the user already applied for this specific program and grade level
         boolean hasDuplicate = applicationRepository.findByMemberOrderBySubmittedAtDesc(member).stream()
                 .anyMatch(app -> app.getProgrammeLevel().getId().equals(progLevel.getId()));
         
         if (hasDuplicate) {
-            throw new IllegalStateException("Duplicate entry: You have already submitted an application for this program and level.");
+            throw new IllegalStateException("You have already submitted an application for this program and level.");
         }
 
-        // 4. Populate and save properties
         AdmissionApplication application = new AdmissionApplication();
         application.setMember(member);
         application.setProgrammeLevel(progLevel);
         application.setSubmittedAt(nowHK);
-        application.setDecision(null);        // Initial state: Pending
-        application.setPublishedAt(null);      // Initially unpublished
-        application.setOfferResponse(null);    // No response yet
+        application.setDecision(null);       
+        application.setPublishedAt(null);      
+        application.setOfferResponse(null);  
         application.setRespondedAt(null);
 
         return applicationRepository.save(application);
@@ -76,10 +74,10 @@ public class ApplicationService {
             throw new IllegalStateException("No active published offer is available to respond to.");
         }
         if (app.getOfferResponse() != null) {
-            throw new IllegalStateException("Response locked: You have already submitted a response for this offer.");
+            throw new IllegalStateException("You have already submitted a response for this offer.");
         }
 
-        // BR08: Save user response with Hong Kong timestamp
+        //Save user response with Hong Kong timestamp
         app.setOfferResponse(response);
         app.setRespondedAt(LocalDateTime.now(ZoneId.of("Asia/Hong_Kong")));
         

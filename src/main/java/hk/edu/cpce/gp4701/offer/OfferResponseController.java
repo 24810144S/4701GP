@@ -42,25 +42,21 @@ public class OfferResponseController {
 
         AdmissionApplication app = optApp.get();
 
-        // 1. 權限檢查：只能回應自己的申請
         if (!app.getMember().getId().equals(currentUser.getId())) {
             redirectAttributes.addFlashAttribute("error", "You are not authorized to respond to this application.");
             return "redirect:/applications";
         }
 
-        // 2. BR08：必須已正式公布 (publishedAt != null) 且審核結果為 Success
         if (app.getPublishedAt() == null || !"Success".equalsIgnoreCase(app.getDecision())) {
             redirectAttributes.addFlashAttribute("error", "Offer response is only available for published successful applications (BR08).");
             return "redirect:/applications/" + id;
         }
 
-        // 3. BR08：不可重複回應
         if (app.getOfferResponse() != null && !app.getOfferResponse().isBlank()) {
             redirectAttributes.addFlashAttribute("error", "You have already submitted your offer response (" + app.getOfferResponse() + ").");
             return "redirect:/applications/" + id;
         }
 
-        // 4. 驗證回應值並寫入資料庫 (ACCEPTED 或 DECLINED)
         String normalizedResponse = response.trim().toUpperCase();
         if (!"ACCEPTED".equals(normalizedResponse) && !"DECLINED".equals(normalizedResponse)) {
             redirectAttributes.addFlashAttribute("error", "Invalid offer response option.");
@@ -74,7 +70,6 @@ public class OfferResponseController {
         if ("ACCEPTED".equals(normalizedResponse)) {
             redirectAttributes.addFlashAttribute("success", "Congratulations! You have officially ACCEPTED the admission offer.");
         } else {
-            // BR09：拒絕錄取後自動釋出名額
             redirectAttributes.addFlashAttribute("success", "You have DECLINED the admission offer. Your reserved seat has been released (BR09).");
         }
 

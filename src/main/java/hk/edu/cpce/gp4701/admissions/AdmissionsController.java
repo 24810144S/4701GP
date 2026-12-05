@@ -125,7 +125,7 @@ public class AdmissionsController {
         return "admissions/list";
     }
 
-    // GET /admin/admissions/create-programme -> Show create-programme.html
+    // GET /admin/admissions/create-programme
     @GetMapping("/create-programme")
     public String showCreateForm(Model model) {
         Map<Long, Programme> programmeMap = new LinkedHashMap<>();
@@ -189,7 +189,7 @@ public class AdmissionsController {
         return "redirect:/admin/admissions";
     }
 
-    // POST /admin/admissions/delete-programme -> Delete ProgrammeLevel (Safe & Transactional)
+    // POST /admin/admissions/delete-programme -> Delete ProgrammeLevel
     @PostMapping("/delete-programme")
     @Transactional
     public String deleteProgrammeLevel(@RequestParam("programmeId") Long programmeId,
@@ -304,7 +304,6 @@ public class AdmissionsController {
         return "redirect:/admin/admissions";
     }
 
-    // 合併功能：一鍵儲存審核決定、正式公布並發送通知信 (Safe from local Mail connection crashes!)
     @PostMapping("/{id}/save-and-publish")
     @Transactional
     public String saveAndPublish(@PathVariable Long id,
@@ -355,7 +354,6 @@ public class AdmissionsController {
         try {
             emailNotificationService.sendAdmissionResultPublishedEmail(app);
         } catch (Exception mailError) {
-            // Logs mail exception to console, prevents crashing 500 error!
             System.err.println("Warning: Local SMTP mail server is not running: " + mailError.getMessage());
             mailWarning = " (Notification email skipped: local SMTP mail server is offline)";
         }
@@ -366,7 +364,7 @@ public class AdmissionsController {
         return "redirect:/admin/admissions";
     }
 
-    // BR09: Promote a waitlisted applicant to Success when a seat is available.
+    //Promote a waitlisted applicant to Success when a seat is available.
     @PostMapping("/{id}/promote")
     @Transactional
     public String promote(@PathVariable Long id, RedirectAttributes redirectAttributes) {
@@ -395,7 +393,7 @@ public class AdmissionsController {
             return "redirect:/admin/admissions";
         }
 
-        // BR09: saving the promotion publishes the updated Success result and notifies the applicant
+        //Saving the promotion publishes the updated Success result and notifies the applicant
         app.setDecision("SUCCESS");
         app.setPublishedAt(LocalDateTime.now(HKT));
         applicationRepository.save(app);

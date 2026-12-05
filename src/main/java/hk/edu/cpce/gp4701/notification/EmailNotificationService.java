@@ -25,9 +25,6 @@ public class EmailNotificationService {
     @Value("${app.mail.from:admissions@cis.edu.hk}")
     private String fromAddress;
 
-    /**
-     * 電郵 1：註冊 6 位數 OTP 驗證信 (FR02 / BR02)
-     */
     public void sendRegistrationOtpEmail(String toEmail, String fullName, String otpCode) {
         String subject = "[CIS Admissions] Verify Your Membership Email (OTP Code)";
         String body = String.format(
@@ -43,9 +40,7 @@ public class EmailNotificationService {
         dispatchEmail(toEmail, subject, body);
     }
 
-    /**
-     * 電郵 2：線上入學申請提交確認信 (FR06)
-     */
+
     public void sendApplicationSubmittedEmail(Account applicant, AdmissionApplication application) {
         String programmeName = application.getProgrammeLevel().getProgramme().getName();
         Byte level = application.getProgrammeLevel().getLevel();
@@ -73,9 +68,7 @@ public class EmailNotificationService {
         dispatchEmail(applicant.getEmail(), subject, body);
     }
 
-    /**
-     * 電郵 3：招生審核結果正式公布通知信 (BR06 / BR10)
-     */
+
     public void sendAdmissionResultPublishedEmail(AdmissionApplication application) {
         Account applicant = application.getMember();
         String programmeName = application.getProgrammeLevel().getProgramme().getName();
@@ -111,9 +104,7 @@ public class EmailNotificationService {
         dispatchEmail(applicant.getEmail(), subject, body);
     }
 
-    /**
-     * 統一寄信底層：若尚未設定真實 SMTP 帳號，則於 Console 印出完整信件內容（方便測試與演示）
-     */
+
     private void dispatchEmail(String to, String subject, String body) {
         log.info("=== [EMAIL NOTIFICATION] To: {} | Subject: {} ===\n{}", to, subject, body);
 
