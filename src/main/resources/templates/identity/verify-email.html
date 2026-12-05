@@ -9,14 +9,11 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- 引入共用導航列 (若尚未建立 navbar.html 可先註解掉這行) -->
     <div th:replace="~{fragments/layout :: navbar}"></div>
 
-    <!-- 主內容區 -->
     <main class="flex-grow flex items-center justify-center px-4 py-12">
         <div class="max-w-md w-full bg-white rounded-xl shadow-sm border border-slate-200 p-8">
             
-            <!-- 標題與提示圖示 -->
             <div class="text-center mb-6">
                 <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">
                     @
@@ -28,20 +25,16 @@
                 </p>
             </div>
 
-            <!-- 錯誤提示框 (BR03: 驗證碼錯誤或已使用時留在本頁並顯示錯誤) -->
             <div th:if="${error}" class="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2">
                 <span class="font-bold">!</span>
                 <span th:text="${error}">Invalid or already used verification code. Please try again.</span>
             </div>
 
-            <!-- 成功重新發送提示 (選用) -->
             <div th:if="${message}" class="mb-5 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
                 <span th:text="${message}">A new verification code has been sent.</span>
             </div>
 
-            <!-- 驗證碼提交表單 -->
             <form th:action="@{/verify-email}" method="post" class="space-y-5">
-                <!-- 隱藏欄位傳遞註冊的 Email -->
                 <input type="hidden" name="email" th:value="${email}" />
 
                 <div>
@@ -69,7 +62,6 @@
                 </button>
             </form>
 
-            <!-- 返回註冊或登入連結 -->
             <div class="mt-6 pt-5 border-t border-slate-100 text-center text-sm text-slate-500">
                 Entered the wrong email?
                 <a th:href="@{/register}" class="text-blue-600 hover:underline font-medium">Register again</a>

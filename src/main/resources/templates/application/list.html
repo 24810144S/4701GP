@@ -8,10 +8,8 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-<!-- 全站共用導航列 -->
 <div th:replace="~{fragments/layout :: navbar}"></div>
 
-<!-- 頁面深色橫幅頁首 -->
 <header class="bg-slate-900 text-white border-b border-slate-800">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -33,7 +31,6 @@
 
 <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 flex-grow space-y-6">
 
-    <!-- 提交成功提示橫幅 -->
     <div th:if="${param.submitted}"
          class="p-4 bg-emerald-50 border border-emerald-200 border-l-4 border-l-emerald-500 text-emerald-900 rounded-xl shadow-sm flex items-start gap-3">
         <span class="text-emerald-600 font-bold text-base leading-none mt-0.5">&#10003;</span>
@@ -43,7 +40,6 @@
         </div>
     </div>
 
-    <!-- 申請紀錄列表卡片 -->
     <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
             <div>
@@ -68,7 +64,6 @@
                 </thead>
                 <tbody class="divide-y divide-slate-200 text-sm">
 
-                    <!-- 無申請紀錄時的空狀態 -->
                     <tr th:if="${#lists.isEmpty(applications)}">
                         <td colspan="6" class="py-12 px-4 text-center">
                             <p class="text-slate-600 font-medium">You haven't submitted any admission applications yet.</p>
@@ -80,7 +75,6 @@
                         </td>
                     </tr>
 
-                    <!-- 申請紀錄列表 -->
                     <tr th:each="app : ${applications}" class="hover:bg-slate-50/80 transition">
                         <td class="py-4 px-5 font-mono font-bold text-slate-900" th:text="'#' + ${app.id}">#1</td>
 
@@ -101,14 +95,12 @@
                         </td>
 
                         <td class="py-4 px-5">
-                            <!-- 尚未公布結果 -->
                             <span th:if="${app.publishedAt == null}"
                                   class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                 Pending Review
                             </span>
 
-                            <!-- 已公布結果（使用 equalsIgnoreCase 兼容大寫 SUCCESS / WAIT / FAIL） -->
                             <span th:if="${app.publishedAt != null and #strings.equalsIgnoreCase(app.decision, 'SUCCESS')}"
                                   class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -126,7 +118,6 @@
                             </span>
                         </td>
 
-                        <!-- 錄取回覆狀態 -->
                         <td class="py-4 px-5 text-xs">
                             <span th:if="${#strings.equalsIgnoreCase(app.offerResponse, 'ACCEPTED')}"
                                   class="inline-block px-2.5 py-0.5 bg-emerald-100 text-emerald-800 rounded-full font-semibold">
@@ -157,7 +148,6 @@
     </section>
 </main>
 
-<!-- 全站共用頁尾 -->
 <div th:replace="~{fragments/layout :: footer}"></div>
 
 </body>

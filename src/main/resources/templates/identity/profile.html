@@ -8,10 +8,8 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- 共用導航列 -->
     <div th:replace="~{fragments/layout :: navbar}"></div>
 
-    <!-- 頁面標題橫幅 -->
     <header class="bg-slate-900 text-white py-10 px-4 border-b border-slate-800">
         <div class="max-w-4xl mx-auto flex flex-wrap justify-between items-center gap-4">
             <div>
@@ -24,10 +22,8 @@
         </div>
     </header>
 
-    <!-- 主內容區 -->
     <main class="max-w-4xl mx-auto w-full px-4 py-10 flex-grow space-y-6">
 
-        <!-- 更新成功提示 -->
         <div th:if="${success}" class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm flex items-center gap-2 shadow-sm">
             <span class="font-bold">&#10003;</span>
             <span th:text="${success}">Profile updated.</span>
@@ -37,7 +33,6 @@
             <span th:text="${passwordSuccess}">Password updated.</span>
         </div>
 
-        <!-- 會員資料展示卡片 -->
         <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-6 py-4 bg-slate-100/70 border-b border-slate-200 flex justify-between items-center">
                 <div>
@@ -49,31 +44,26 @@
 
             <div class="p-6 sm:p-8" th:if="${account != null}">
                 <dl class="grid sm:grid-cols-2 gap-x-8 gap-y-6 text-sm">
-                    <!-- 姓名 -->
                     <div class="border-b border-slate-100 pb-3">
                         <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Full Name</dt>
                         <dd class="text-base font-bold text-slate-900" th:text="${account.fullName}">Chan Tai Man</dd>
                     </div>
 
-                    <!-- HKID -->
                     <div class="border-b border-slate-100 pb-3">
                         <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">HKID Number</dt>
                         <dd class="text-base font-mono font-semibold text-slate-900" th:text="${account.hkid}">A123456(7)</dd>
                     </div>
 
-                    <!-- 電話 -->
                     <div class="border-b border-slate-100 pb-3">
                         <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Telephone Number</dt>
                         <dd class="text-base font-mono font-semibold text-slate-900" th:text="${account.phone}">91234567</dd>
                     </div>
 
-                    <!-- 電郵 -->
                     <div class="border-b border-slate-100 pb-3">
                         <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Email Address (Login Account)</dt>
                         <dd class="text-base font-semibold text-slate-900" th:text="${account.email}">applicant@example.com</dd>
                     </div>
 
-                    <!-- 驗證時間 -->
                     <div class="sm:col-span-2" th:if="${account.verifiedAt != null}">
                         <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Email Verified At</dt>
                         <dd class="text-xs font-mono text-slate-600"
@@ -84,7 +74,6 @@
                 </dl>
             </div>
 
-            <!-- 卡片底部修改按鈕區 -->
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <p class="text-xs text-slate-500">Need to update your contact details or change your password?</p>
                 <button type="button"
@@ -98,7 +87,6 @@
             </div>
         </section>
 
-        <!-- 快捷操作區 -->
         <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
             <div class="text-sm text-slate-600">
                 Ready to submit an admission application or check your published results?
@@ -117,13 +105,11 @@
 
     </main>
 
-    <!-- 修改資料 & 密碼彈窗 (Modal) -->
     <div id="editProfileModal"
          class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
          onclick="if(event.target === this) closeEditModal()">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
 
-            <!-- Modal 標題列 -->
             <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
                 <div>
                     <h3 class="text-base font-bold">Account Settings</h3>
@@ -136,7 +122,6 @@
                 </button>
             </div>
 
-            <!-- 分頁切換 Tabs -->
             <div class="flex border-b border-slate-200 bg-slate-50 px-6 pt-2 gap-6 text-sm font-semibold">
                 <button type="button" id="tabBtnInfo" onclick="switchTab('info')"
                         class="pb-3 border-b-2 border-slate-900 text-slate-900 transition">
@@ -148,7 +133,6 @@
                 </button>
             </div>
 
-            <!-- 分頁 1：修改個人資料 -->
             <div id="panelInfo" class="p-6" th:if="${account != null}">
                 <div th:if="${error}" class="mb-4 bg-rose-50 border border-rose-200 text-rose-800 px-3.5 py-2.5 rounded-lg text-xs flex items-center gap-2">
                     <span>&#9888;</span>
@@ -178,7 +162,6 @@
                                 class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-mono font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
                     </div>
 
-                    <!-- 鎖定欄位提示 -->
                     <div class="grid grid-cols-2 gap-3 pt-1">
                         <div class="bg-slate-100 border border-slate-200 rounded-lg px-3 py-2">
                             <span class="block text-[10px] font-semibold uppercase text-slate-400">HKID (Locked)</span>
@@ -203,7 +186,6 @@
                 </form>
             </div>
 
-            <!-- 分頁 2：修改密碼 -->
             <div id="panelPassword" class="p-6 hidden">
                 <div th:if="${passwordError}" class="mb-4 bg-rose-50 border border-rose-200 text-rose-800 px-3.5 py-2.5 rounded-lg text-xs flex items-center gap-2">
                     <span>&#9888;</span>
@@ -256,10 +238,8 @@
         </div>
     </div>
 
-    <!-- 共用頁尾 -->
     <div th:replace="~{fragments/layout :: footer}"></div>
 
-    <!-- 彈窗與分頁控制腳本 -->
     <script th:inline="javascript">
         const modal = document.getElementById('editProfileModal');
         const tabBtnInfo = document.getElementById('tabBtnInfo');
@@ -300,7 +280,6 @@
             if (e.key === 'Escape') closeEditModal();
         });
 
-        // 若表單驗證失敗，自動重新開啟彈窗並切回對應分頁
         const hasInfoError = /*[[${error != null}]]*/ false;
         const hasPasswordError = /*[[${passwordError != null}]]*/ false;
         if (hasPasswordError) {

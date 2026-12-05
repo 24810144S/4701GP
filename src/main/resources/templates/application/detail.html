@@ -8,10 +8,8 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- 共用導航列 -->
     <div th:replace="~{fragments/layout :: navbar}"></div>
 
-    <!-- 頁面標題橫幅 -->
     <header class="bg-slate-900 text-white py-10 px-4 border-b border-slate-800">
         <div class="max-w-4xl mx-auto flex flex-wrap justify-between items-center gap-4">
             <div>
@@ -26,10 +24,8 @@
         </div>
     </header>
 
-    <!-- 主內容區 -->
     <main class="max-w-4xl mx-auto w-full px-4 py-10 flex-grow space-y-6">
 
-        <!-- 回應操作成功提示 (Accept 或 Decline 後留在詳情頁顯示) -->
         <div th:if="${param.responded}" class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-sm flex items-start gap-3">
             <span class="font-bold text-base">&#10003;</span>
             <div>
@@ -40,12 +36,10 @@
             </div>
         </div>
 
-        <!-- 錯誤提示 -->
         <div th:if="${error}" class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
             <span th:text="${error}">Unable to process offer response.</span>
         </div>
 
-        <!-- 區塊 1: 申請基本資料 -->
         <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-6 py-4 bg-slate-100/70 border-b border-slate-200">
                 <h2 class="text-base font-bold text-slate-900">1. Application Summary</h2>
@@ -70,20 +64,16 @@
             </div>
         </section>
 
-        <!-- 區塊 2: 審核結果與錄取回應 (BR05, BR06, BR08, BR09) -->
         <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-6 py-4 bg-slate-100/70 border-b border-slate-200">
                 <h2 class="text-base font-bold text-slate-900">2. Admission Decision &amp; Offer Response</h2>
             </div>
 
             <div class="p-6 space-y-6">
-                <!-- 錄取決定與回應狀態並排顯示 (BR08: 分別保存和顯示) -->
                 <div class="grid sm:grid-cols-2 gap-6">
-                    <!-- 左欄：最新錄取結果 -->
                     <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
                         <span class="text-xs font-semibold uppercase text-slate-400 block mb-2">Latest Published Result</span>
 
-                        <!-- 未公布 -->
                         <div th:if="${app.publishedAt == null}">
                             <span class="inline-block bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1 rounded-full">
                                 Not published
@@ -93,7 +83,6 @@
                             </p>
                         </div>
 
-                        <!-- 已公布 -->
                         <div th:if="${app.publishedAt != null}">
                             <span th:if="${#strings.equalsIgnoreCase(app.decision, 'SUCCESS')}"
                                   class="inline-block bg-emerald-100 text-emerald-800 text-sm font-extrabold px-3.5 py-1 rounded-full">
@@ -113,7 +102,6 @@
                         </div>
                     </div>
 
-                    <!-- 右欄：會員錄取回應 -->
                     <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
                         <span class="text-xs font-semibold uppercase text-slate-400 block mb-2">Applicant Offer Response</span>
 
@@ -144,7 +132,6 @@
                     </div>
                 </div>
 
-                <!-- 接受 / 拒絕操作區 (U12 / BR08: 只有已發佈的 Success 且尚未回應時才顯示按鈕) -->
                 <div th:if="${app.publishedAt != null and #strings.equalsIgnoreCase(app.decision, 'SUCCESS') and app.offerResponse == null}"
                      class="p-5 rounded-xl bg-amber-50 border border-amber-200 space-y-4">
                     <div>
@@ -155,7 +142,6 @@
                     </div>
 
                     <div class="flex flex-wrap gap-3">
-                        <!-- 接受錄取表單 -->
                         <form th:action="@{/application/{id}/accept(id=${app.id})}" method="post"
                               onsubmit="return confirm('Confirm ACCEPTING this admission offer? This action cannot be undone.');">
                             <button type="submit"
@@ -164,7 +150,6 @@
                             </button>
                         </form>
 
-                        <!-- 拒絕錄取表單 -->
                         <form th:action="@{/application/{id}/decline(id=${app.id})}" method="post"
                               onsubmit="return confirm('Confirm DECLINING this admission offer? Your seat will be released immediately.');">
                             <button type="submit"
@@ -180,7 +165,6 @@
 
     </main>
 
-    <!-- 共用頁尾 -->
     <div th:replace="~{fragments/layout :: footer}"></div>
 
 </body>

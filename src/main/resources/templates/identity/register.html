@@ -8,14 +8,11 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- 共用導航列 -->
     <div th:replace="~{fragments/layout :: navbar}"></div>
 
-    <!-- 主內容區 -->
     <main class="flex-grow flex items-center justify-center px-4 py-12">
         <div class="max-w-lg w-full bg-white rounded-xl shadow-sm border border-slate-200 p-8">
             
-            <!-- 標題 -->
             <div class="mb-6">
                 <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Step 1 of 2 &bull; CIS Membership (BR02)</span>
                 <h1 class="text-2xl font-extrabold text-slate-900 mt-1">Create Membership Account</h1>
@@ -24,16 +21,13 @@
                 </p>
             </div>
 
-            <!-- 頁面內錯誤提示框 (U06: 填写错误时页面内提示) -->
             <div th:if="${error}" class="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2">
                 <span class="font-bold">!</span>
                 <span th:text="${error}">Registration failed. Please check your input.</span>
             </div>
 
-            <!-- 註冊表單 -->
             <form th:action="@{/register}" method="post" class="space-y-4">
                 
-                <!-- 姓名 (full_name) -->
                 <div>
                     <label for="fullName" class="block text-sm font-semibold text-slate-700 mb-1">
                         Applicant Full Name <span class="text-red-500">*</span>
@@ -47,7 +41,6 @@
                            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
                 </div>
 
-                <!-- HKID 與 電話 (並排顯示) -->
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div>
                         <label for="hkid" class="block text-sm font-semibold text-slate-700 mb-1">
@@ -81,7 +74,6 @@
                     </div>
                 </div>
 
-                <!-- 電郵地址 (email - 作為登入帳號) -->
                 <div>
                     <label for="email" class="block text-sm font-semibold text-slate-700 mb-1">
                         Email Address (Login ID) <span class="text-red-500">*</span>
@@ -98,7 +90,6 @@
                     </p>
                 </div>
 
-                <!-- 密碼 (password) -->
                 <div>
                     <label for="password" class="block text-sm font-semibold text-slate-700 mb-1">
                         Password <span class="text-red-500">*</span>
@@ -112,7 +103,6 @@
                            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
                 </div>
 
-                <!-- 提交按鈕 -->
                 <div class="pt-2">
                     <button type="submit"
                             class="w-full bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold py-2.5 px-4 rounded-lg shadow-sm transition duration-150">
@@ -121,7 +111,6 @@
                 </div>
             </form>
 
-            <!-- 已有帳號連結 -->
             <div class="mt-6 pt-5 border-t border-slate-100 text-center text-sm text-slate-500">
                 Already verified your membership?
                 <a th:href="@{/login}" class="text-blue-600 hover:underline font-semibold">Sign in here</a>
@@ -129,7 +118,6 @@
         </div>
     </main>
 
-    <!-- 共用頁尾 -->
     <div th:replace="~{fragments/layout :: footer}"></div>
 
 </body>
