@@ -95,9 +95,9 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200">
-                        <!-- 當 entry.value 為空（後台已取消該課程的年級名額）或名稱含 Cancelled 時，判定為 Cancelled -->
+                        <!-- 當該課程年級少於 6 個（例如 S6 已被取消刪除）或名稱含 Cancelled 時，判定為 Cancelled -->
                         <tr th:each="entry : ${programmeMap}"
-                            th:with="isCancelled=${#lists.isEmpty(entry.value) or #strings.containsIgnoreCase(entry.key.name, 'cancelled')},
+                            th:with="isCancelled=${entry.value == null or #lists.size(entry.value) < 6 or #strings.containsIgnoreCase(entry.key.name, 'cancelled')},
                                      isOpen=${!isCancelled and (entry.key.applicationDeadline == null or entry.key.applicationDeadline.isAfter(nowHkt))}"
                             th:classappend="${isCancelled} ? 'bg-slate-50/70 opacity-85' : 'hover:bg-slate-50/80'"
                             class="transition">
@@ -135,7 +135,7 @@
                                 </span>
                             </td>
 
-                            <!-- 若課程已取消（entry.value 為空），補齊 S1–S6 六格顯示 Cancelled，防止最右側按鈕錯位 -->
+                            <!-- 若課程已取消，補齊 S1–S6 六格顯示 Cancelled，防止最右側按鈕錯位 -->
                             <td th:if="${isCancelled}"
                                 th:each="grade : ${#numbers.sequence(1, 6)}"
                                 class="py-4 px-2.5 text-center font-mono text-xs whitespace-nowrap">
