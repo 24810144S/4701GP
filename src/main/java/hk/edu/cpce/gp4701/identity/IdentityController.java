@@ -1,5 +1,5 @@
 package hk.edu.cpce.gp4701.identity;
-
+import jakarta.servlet.http.HttpSession;
 import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.security.SecureRandom;
@@ -172,7 +172,7 @@ public class IdentityController {
     }
 
     @GetMapping("/login")
-    public String login() {
+    public String login(HttpSession session) {
         return "identity/login";
     }
 
