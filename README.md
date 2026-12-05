@@ -1,55 +1,30 @@
-# CIS School Admission System
+| Component | Version or Configuration | Purpose / Notes |
+|---|---|---|
+| Java | Java 17 | Required by the project configuration. The JDK vendor and patch version have not been recorded. |
+| Spring Boot | 4.2.0 | Declared as the parent version in `pom.xml`. |
+| Maven | 3.10.1 | Maven version configured in the Maven Wrapper. |
+| Maven Wrapper | 3.3.4 | Wrapper version used by `mvnw` and `mvnw.cmd`. |
+| MySQL Server | 8.4.13 | Reported in the latest database dump. |
+| MySQL Connector/J | Exact version not confirmed | Declared as a runtime dependency; its version is managed through the Spring Boot dependency configuration. |
+| Spring Security, Spring Data JPA, Thymeleaf and Spring WebMVC | Managed by Spring Boot 4.2.0 | Included through Spring Boot starter dependencies; individual versions are not specified in the project file. |
+| AWS EC2 | t3.medium | Cloud instance type; this is infrastructure, not a software version. |
+| Ubuntu | 26.04, as stated in the deployment presentation | The installed server version should be confirmed on the EC2 instance. |
+| Apache HTTP Server | Apache2, port 80 | The presentation reports Apache as active. Its exact version and proxy configuration have not been verified. |
+| Spring Boot application port | 8080 | Configured in `application.properties`. Ports 8081–8085 are planned test ports and are not configured in the submitted application. |
+| Git | Exact version not recorded | Used for source-code management; the server version should be checked. |
+| phpMyAdmin / PHP | 5.2.3deb1 / 8.5.4 | Listed in the SQL dump metadata as the database export environment; neither is required to run the Spring Boot application. |
 
-Java 17 · Spring Boot · Maven Wrapper · Spring Data JPA · Thymeleaf · MySQL
 
-## Local setup
 
-1. Create the development schema `4701gp_dev` if needed. For a new empty schema, run `src/main/resources/schema.sql` once in MySQL Workbench. Skip this step if the four tables are already present.
-2. Select the same schema in MySQL Workbench and run `src/main/resources/data.sql` to add one sample programme and six grade rows.
-3. Open PowerShell in this project folder. Set your own credentials for MySQL and, if you need to check U13, an initial local administrator password.
+Compile and Run Guide
 
-```powershell
+The project requires Java 17 and MySQL. Maven is included through the Maven Wrapper, so a separate Maven installation is not required.
+1. Create the 4701gp_dev database in MySQL. For a new database, run 4701gp_dev.sql.
+2. Open PowerShell in the project folder and set the database credentials:
 $env:SAS_DB_USERNAME = 'your-mysql-user'
 $env:SAS_DB_PASSWORD = 'your-mysql-password'
-$env:SAS_ADMIN_PASSWORD = 'choose-a-local-admin-password'
-.\mvnw.cmd spring-boot:run
-```
-
-The password in `SAS_ADMIN_PASSWORD` is hashed when the account is first created. The optional `SAS_ADMIN_EMAIL` defaults to `admin@cis.example`. An existing admin account is left as is on later starts. `SAS_DB_URL` defaults to `jdbc:mysql://localhost:3306/4701gp_dev`. Hibernate validates the schema on startup.
-
-## First integration check
-
-Open `http://localhost:8080/school/admission-requirements`. With a fresh seed the page should display `CIS Demo Programme — S1 seat limit: 30`. Change the sample S1 seat limit in MySQL and refresh the page to confirm the value is read from the database.
-
-To check the protected page, open `http://localhost:8080/admin/admissions` in a private window. It should redirect to sign-in. Sign in with the local admin account to reach the empty U13 page.
-
-## UI routes
-
-| UI | GET route | Thymeleaf template |
-|---|---|---|
-| U01 | `/school/about` | `school/about.html` |
-| U02 | `/school/facilities` | `school/facilities.html` |
-| U03 | `/school/programmes` | `school/programmes.html` |
-| U04 | `/school/courses` | `school/courses.html` |
-| U05 | `/school/admission-requirements` | `school/admission-requirements.html` |
-| U06 | `/register` | `identity/register.html` |
-| U07 | `/verify-email` | `identity/verify-email.html` |
-| U08 | `/login` | `identity/login.html` |
-| U09 | `/profile` | `identity/profile.html` |
-| U10 | `/applications/new` | `application/new.html` |
-| U11 | `/applications` | `application/list.html` |
-| U12 | `/applications/{id}` | `application/detail.html` |
-| U13 | `/admin/admissions` | `admissions/list.html` |
-
-## Work split
-
-- Framework owner owns `config/`, `model/`, the database scripts and shared integration.
-- A owns `identity/` and the identity templates. The login form already submits to Spring Security. Keep the input names `email` and `password`.
-- B owns `school/` and the school templates. Replace the one-row U05 example with the final school requirements page.
-- C owns `application/` and the application templates. Implement the member-ID check in application queries before returning any data.
-- D owns `admissions/` and the admin template.
-- E owns `offer/` and `notification/`. Agree on the U12 form action with C. Put member-only offer routes under `/applications/`.
-
-Most HTML templates are empty placeholders. U05 displays the database sample, and U08 contains the basic login form. Registration, submissions, review, offer replies and email remain team implementation work.
-
-##test submit
+3. Compile and package the application:
+.\mvnw.cmd clean package
+4. Start the application:
+java -jar target/gp4701-0.0.1-SNAPSHOT.jar --server.port=8080
+The application uses port 8080 by default. When the startup completes, open http://localhost:8080/school/admission-requirements in a browser. If the database tables are missing or do not match the entity definitions, the application will not start because Hibernate is configured to validate the schema.
